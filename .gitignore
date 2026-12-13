@@ -1,0 +1,18 @@
+# Archived pilot builds kept locally
+/RubberCalib-v0.[2-7].zip
+
+# Local development and solver scratch files
+__pycache__/
+*.py[cod]
+node_modules/
+.venv/
+*.odb
+*.sim
+*.lck
+*.msg
+*.sta
+*.prt
+*.com
+*.log
+Thumbs.db
+.DS_Store

@@ -1,0 +1,13 @@
+{
+  "synthetic": true,
+  "reference": "reference.csv",
+  "step": "CLOSE", "base": "RC_BASE",
+  "deck": "direct.inp", "material": "neo.template",
+  "bounds": {"C10":[0.47,0.53]},
+  "options": {"perLength":true,"testLength":1,"modelLength":1,"factor":1,"forceTol":0.02,"shapeTol":0.005},
+  "variants":[
+    {"name":"Low","parameters":{"C10":0.48}},
+    {"name":"Reference","parameters":{"C10":0.50}},
+    {"name":"High","parameters":{"C10":0.52}}
+  ]
+}

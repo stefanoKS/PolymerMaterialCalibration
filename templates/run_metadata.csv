@@ -1,0 +1,1 @@
+run_id,specimen_id,compound,lot,cavity,cure,age_days,orientation,hardness_scale,hardness,density_kg_m3,skin,condition,temperature_C,rh_pct,fixture,cell_id,calibration_date,rate_mm_min,acquisition_Hz,width_mm,thickness_mm,diameter_mm,area_mm2,gauge_mm,interference_mm,counterface,roughness_Ra_um,lubricant,dose_mg_cm2,hold_s,raw_file,exclusions,notes

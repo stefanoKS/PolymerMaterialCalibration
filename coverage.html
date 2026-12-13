@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rubber Calib · MCalibration feature map</title><script src="ui.js"></script><script defer src="ja.js"></script><script defer src="shell.js"></script>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="interface.css">
+<script defer src="offline-data.js"></script><script defer src="views.js"></script><script defer src="coverage-ui.js"></script>
+</head><body><header id="top"></header>
+<main class="wrap"><div class="bar lead"><div><div class="kicker">Installed application &nbsp; / &nbsp; Runtime 6.6.0</div><h1>MCalibration feature map</h1></div><span class="tag" id="status">Synthetic example</span></div>
+<div class="layout"><aside>
+<h2>Find a feature</h2>
+<p><a href="records.html">Numeric editor</a> · <a href="materials.html">Material library</a><br>Search the inspected menus and selector entries. Solver labels reflect the installed app.</p>
+<label>Search<input id="search" placeholder="Mullins, friction, export…"></label>
+<label>Group<select id="group"><option value="">All groups</option></select></label>
+<label>Implementation<select id="state"><option value="">All entries</option><option>Partial</option><option>Open</option><option>Vendor-specific</option></select></label>
+<button class="outline" id="reset">Clear filters</button>
+<p><a href="guide.html#audit">Audit and test evidence ↗</a></p>
+<a href="audit/models.csv" download>Model list ↓</a> · <a href="audit/commands.csv" download>Commands ↓</a></aside>
+<section class="output" id="out" aria-live="polite">
+<div class="panel"><div class="bar"><h2 id="count">Observed features</h2></div><p class="plain">Partial means an independent in-house counterpart covers some uses. Open entries remain unimplemented. A preset or menu entry may contain many options.</p>
+<div class="scroll list"><table id="table"></table></div></div></section></div>
+<footer>Local calculations &nbsp; · &nbsp; N, mm, MPa, s &nbsp; · &nbsp; <a href="guide.html#audit">Workflow, test method &amp; limits ↗</a></footer></main></body></html>

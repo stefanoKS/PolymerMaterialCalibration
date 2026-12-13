@@ -1,0 +1,74 @@
+<div id="rc-fixtures">
+<style>
+#rc-fixtures{--edge:var(--diagram-edge);--side:var(--diagram-metal);--part:var(--diagram-rubber);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(var(--font-size-base)*1.1)}
+#rc-fixtures figure{margin:0;min-width:0;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:14px 10px}
+#rc-fixtures svg{display:block;width:100%;max-width:244px;margin:auto;stroke-linecap:round;stroke-linejoin:round;stroke:var(--edge);stroke-width:1.6;fill:var(--side)}
+#rc-fixtures svg *{vector-effect:non-scaling-stroke}
+#rc-fixtures .rubber{fill:var(--part);stroke:var(--diagram-outline);stroke-width:2}
+#rc-fixtures .bond{stroke:var(--diagram-outline);stroke-width:2.4;fill:none}
+#rc-fixtures .move{fill:none;stroke:var(--diagram-arrow);stroke-width:2.2}
+#rc-fixtures .sensor{fill:var(--paper);stroke:var(--diagram-edge)}
+#rc-fixtures figcaption{font-weight:600;color:var(--ink);text-align:center;margin-top:calc(var(--font-size-base)*.5)}
+#rc-fixtures figcaption span{display:block;font-size:13px;font-weight:400;margin-top:calc(var(--font-size-base)*.25);color:var(--muted-foreground)}
+@media(max-width:570px){#rc-fixtures{grid-template-columns:1fr}#rc-fixtures figure{display:grid;grid-template-columns:44% 1fr;align-items:center;gap:16px}#rc-fixtures figcaption{text-align:left;margin-top:0}}
+</style>
+<figure>
+<svg viewBox="0 0 214 164" role="img" aria-label="Uniaxial tension. A dumbbell held in aligned grips with gauge marks and a camera looking at the central section.">
+<path d="M74 26H136V48H74ZM74 116H136V138H74Z"/>
+<path class="rubber" d="M83 40h44v16q-13 3-13 13v26q0 10 13 13v16H83v-16q13-3 13-13V69q0-10-13-13Z"/>
+<path class="bond" d="M96 70h18M96 94h18"/>
+<path class="move" d="M105 22V4l-5 6m5-6 5 6M105 142v18l-5-6m5 6 5-6M76 70v24m-4-19 4-5 4 5M72 89l4 5 4-5"/>
+<path class="sensor" d="M161 69h28v26h-28zM161 76l-9-5v22l9-5z"/>
+<path fill="none" stroke-dasharray="3 3" d="M151 76l-34-9M151 88l-34 9"/>
+</svg><figcaption>Uniaxial tension<span class="text-small">Gauge stretch and narrowing</span></figcaption>
+</figure>
+<figure>
+<svg viewBox="0 0 214 164" role="img" aria-label="Free compression. A cylinder bulges between two platens. Gap probes on both sides measure local closure.">
+<path d="M92 31h30v10H92zM64 41h86v9H64zM32 50h150v14H32zM32 116h150v14H32zM64 130h86v9H64zM92 139h30v12H92z"/>
+<path d="M69 64Q58 90 69 116H145Q156 90 145 64Z" class="rubber"/>
+<path d="M69 64V116M145 64V116" fill="none" stroke-dasharray="3 4"/>
+<path d="M38 64h10v10H38zM38 90h10v26H38zM166 64h10v10H166zM166 90h10v26H166z" class="sensor"/>
+<path d="M43 74v16M171 74v16M35 100h16M163 100h16" fill="none"/>
+<path d="M107 5v20m-5-6 5 6 5-6M23 68v44m-4-39 4-5 4 5M19 107l4 5 4-5" class="move"/>
+</svg><figcaption>Free compression<span class="text-small">Platen gap and bulging</span></figcaption>
+</figure>
+<figure>
+<svg viewBox="0 0 214 164" role="img" aria-label="Closed compression. A piston moves down on a solid cylinder fully filling a rigid cavity. A probe measures local travel.">
+<path d="M43 47H67V124H147V47H171V143H43Z"/>
+<path class="rubber" d="M67 75H147V124H67Z"/>
+<path d="M67 75V47H88V29H126V47H147V75Z"/>
+<path class="move" d="M107 4v19m-5-6 5 6 5-6M29 99h26m-5-5 5 5-5 5M185 99h-26m5-5-5 5 5 5"/>
+<path class="sensor" d="M146 20h15v17h-15zM146 23h-20v5h20z"/>
+<path d="M154 37v10" fill="none"/>
+</svg><figcaption>Closed die · KC<span class="text-small">Axial force and piston travel</span></figcaption>
+</figure>
+<figure>
+<svg viewBox="0 0 214 164" role="img" aria-label="Hydrostatic test. Pressure medium surrounds the specimen and loads all faces. A pressure sensor measures the fluid pressure.">
+<path d="M40 24H164V44H179V57H164V144H40Z"/>
+<rect class="sensor" x="54" y="38" width="96" height="92" rx="6"/>
+<circle class="sensor" cx="188" cy="50" r="15"/><path class="move" d="M188 50l6-7"/>
+<rect class="rubber" x="81" y="66" width="42" height="36" rx="3"/>
+<path class="move" d="M102 44v17m-4-5 4 5 4-5M102 124v-17m-4 5 4-5 4 5M59 84h17m-5-4 5 4-5 4M145 84h-17m5-4-5 4 5 4"/>
+</svg><figcaption>Hydrostatic · KH<span class="text-small">Pressure and corrected volume</span></figcaption>
+</figure>
+<figure>
+<svg viewBox="0 0 214 164" role="img" aria-label="Simple shear. The center plate moves up while matched bonded blocks shear between it and two stationary outer plates.">
+<path d="M98 28h18v99H98zM43 52h16v89H43zM155 52h16v89h-16zM28 141h158v12H28z"/>
+<path d="M59 73 98 50V105L59 128ZM116 50 155 73V128L116 105Z" class="rubber"/>
+<path d="M59 73v55M98 50v55M116 50v55M155 73v55" class="bond"/>
+<path d="M59 73H98M59 128H98M116 73H155M116 128H155" fill="none" stroke-dasharray="3 4"/>
+<path d="M107 23V4m-5 6 5-6 5 6M74 84l10-6M130 77l10 6" class="move"/>
+<circle cx="51" cy="65" r="3" class="sensor"/><circle cx="163" cy="65" r="3" class="sensor"/>
+</svg><figcaption>Bonded simple shear<span class="text-small">Plate shift and shear force</span></figcaption>
+</figure>
+<figure>
+<svg viewBox="0 0 214 164" role="img" aria-label="Friction test. A central strip slides upward between rubber pads. Independent side sensors record the two normal forces.">
+<path d="M101 31h12v120h-12zM91 29h32v19H91zM101 29v19M113 29v19"/>
+<path d="M80 70h21v52H80zM113 70h21v52h-21z" class="rubber"/>
+<path d="M68 62h12v68H68zM134 62h12v68h-12zM53 91H68v10H53zM146 91h15v10h-15z"/>
+<path d="M31 84h22v24H31zM161 84h22v24h-22z" class="sensor"/>
+<path d="M34 97l4-5 4 9 4-9 4 5M164 97l4-5 4 9 4-9 4 5" fill="none"/>
+<path d="M107 24V5m-5 6 5-6 5 6M5 96H25m-6-5 6 5-6 5M209 96H189m6-5-6 5 6 5M107 76V61m-4 5 4-5 4 5" class="move"/>
+</svg><figcaption>Sliding friction<span class="text-small">Strip pull and both normal loads</span></figcaption>
+</figure>
+</div>

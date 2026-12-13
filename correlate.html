@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rubber Calib · Compare CLD and deformation</title><script src="ui.js"></script><script defer src="ja.js"></script><script defer src="shell.js"></script><script defer src="charts.js"></script>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="interface.css"><link rel="stylesheet" href="charts.css">
+<script defer src="engine.js"></script><script defer src="correlation.js"></script><script defer src="offline-data.js"></script><script defer src="views.js"></script><script defer src="correlate-ui.js"></script>
+</head><body><header id="top"></header>
+<main class="wrap"><div class="bar lead"><div><div class="kicker">Abaqus &nbsp; / &nbsp; Part validation</div><h1>Compare CLD and deformation</h1></div><span class="tag" id="status">Synthetic example</span></div>
+<div class="layout"><aside>
+<div class="bar"><h2>Load cases</h2><button id="demo" class="link">Load example</button></div>
+<p id="caseNote"></p>
+<details><summary>Build test CSV from camera and machine</summary>
+<p>Use corrected tool closure and marker coordinates in the fixture frame. <a href="templates/trace.csv">Trace</a> · <a href="templates/camera.csv">Markers</a></p>
+<label>Machine trace<input type="file" id="machine" accept=".csv,.txt"></label>
+<label>Camera markers<input type="file" id="camera" accept=".csv,.txt"></label>
+<label>Add to camera timestamps · s<input type="number" step="any" value="0" id="offset"></label>
+<button id="sync" class="outline">Save synchronized test CSV</button><p id="syncInfo" role="status"></p></details>
+<label>1 &nbsp; Test CSV<input type="file" id="test" accept=".csv,.tsv,.txt"></label>
+<label>2 &nbsp; Abaqus CSVs · select one or more<input type="file" multiple id="files" accept=".csv,.tsv,.txt"></label>
+<p><a href="guide.html#link">Set up the job and extract the ODB ↗</a></p>
+<details><summary>Input columns</summary><p>deflection_mm,force_N,point,x_mm,y_mm<br>Optional last column z_mm. Repeat d and F for every marker. For a force-only station use d,F,-,-,-. Monotonic loading in a common coordinate system.</p>
+<a href="templates/shape.csv">Test template</a> · <a href="abaqus_link/contact/reference.csv">Example reference</a> · <a href="abaqus_link/extract.py">Extractor</a></details>
+<p><a href="guide.html#weatherstrip" target="_blank" rel="noopener">Weatherstrip mechanics ↗</a><br><a href="guide.html#load-range" target="_blank" rel="noopener">Check the Autograph range ↗</a></p>
+<label>Comparison units<select id="unit"><option value="N">N · total force</option><option value="N/mm">N/mm · per loaded length</option></select></label>
+<div class="pair" id="lengths" hidden><label>Test length · mm<input type="number" step="any" id="lt"></label><label>FE length · mm<input type="number" step="any" id="ls"></label></div>
+<label>FE reaction multiplier<input type="number" id="factor" step="any" value="1"></label>
+<label>Target deflection · mm<input type="number" step="any" id="target" placeholder="Last test point"></label>
+<h3>RMS tolerances</h3><p>Set both before ranking candidates.</p>
+<div class="pair"><label><span id="funit">Force · N</span><input type="number" id="ft" step="any"></label><label>Shape · mm<input type="number" id="st" step="any"></label></div>
+<button id="run" class="action">Compare candidates</button><p role="alert" id="error"></p>
+<div id="exports"><button id="report" class="outline">Save ranking CSV</button><button id="project" class="outline">Save study JSON</button></div>
+<label>Reopen study<input id="restore" type="file" accept=".json"></label></aside>
+<section class="output" id="out" aria-live="polite">
+<div class="panel"><div class="bar"><h2>Candidate ranking</h2><small>Lower ratio is better</small></div>
+<p id="machineNote" class="machineNote" role="status"></p>
+<div class="scroll"><table id="scores"></table></div>
+<p id="note">Ranked by the larger of the two RMS errors divided by its tolerance. Inspect local errors and fold direction separately.</p></div>
+<div class="panel"><div class="bar"><h2 id="plotTitle">Load–deflection</h2><button class="link" id="trace">Save trace CSV ↓</button></div>
+
+<canvas id="chart" role="img" aria-label="Force over deflection"></canvas>
+<div id="stats"></div></div>
+<div class="panel"><div class="bar"><h2>Tracked shape</h2><select id="station" aria-label="Closure station"></select><select id="plane" aria-label="Projection"><option>XY</option><option>XZ</option><option>YZ</option></select></div>
+
+<canvas id="shape" role="img" aria-label="Tracked points with equal axis scales"></canvas><div id="params"></div>
+<div class="bar"><span id="explain"></span><button class="link" id="points">Save all markers CSV ↓</button></div>
+<div class="scroll"><table id="coordinates"></table></div></div></section></div>
+<footer>Local calculations &nbsp; · &nbsp; N, mm, MPa, s &nbsp; · &nbsp; <a href="guide.html#link">Workflow, test method &amp; limits ↗</a></footer></main></body></html>

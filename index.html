@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rubber Calib · Material lab</title>
+<script src="ui.js"></script><script defer src="ja.js"></script><script defer src="shell.js"></script><script defer src="charts.js"></script>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="interface.css"><link rel="stylesheet" href="charts.css">
+<script defer src="engine.js"></script><script defer src="app.js"></script>
+</head>
+<body>
+<header id="top"></header>
+<main class="wrap">
+<div class="bar lead"><div><div class="kicker" id="label">01 &nbsp; / &nbsp; Dense rubber</div><h1 id="title">Compare material models</h1></div>
+<span class="tag" id="status">Synthetic example</span></div>
+<div class="layout">
+<aside class="inputStack">
+<section class="panel" id="measurementPanel">
+<div class="bar"><h2 data-icon="records">Test data</h2><button id="demo" class="link" data-icon="refresh">Load example</button></div>
+
+<input id="file" class="upload" type="file" accept=".csv,.tsv,.txt" aria-label="Load measurements">
+<div class="bar dataLabel"><strong id="seriesCount"></strong><button id="editCsv" class="link" aria-controls="editor" aria-expanded="false" data-icon="edit"><span id="editLabel">Edit CSV</span></button></div>
+<div id="seriesList"></div>
+<div id="editor" hidden><textarea id="data" spellcheck="false" aria-label="CSV measurements" wrap="off"></textarea></div>
+<details class="fieldHelp"><summary>Input format &amp; units</summary><p id="hint"></p><div id="format"></div><a href="templates/coupon.csv" id="schema" download>Download CSV template</a></details>
+<button class="action" id="run" data-icon="play"><span id="runLabel">Fit all models</span></button>
+<p role="alert" id="error"></p>
+</section>
+<details id="projectTools"><summary data-icon="folder">Project</summary><div class="panel projectSheet">
+<label>Notes<textarea id="notes" style="height:88px" placeholder="Compound, lot, surface, temperature, protocol"></textarea></label>
+<button class="outline" id="project">Save project .json</button>
+<label>Reopen saved project<input id="restore" type="file" accept=".json"></label>
+<button class="outline" id="print">Print current analysis</button>
+</div></details>
+<section class="panel" id="exports">
+<div class="bar"><h2 data-icon="file">Abaqus export</h2><small class="solver">Standard</small></div>
+<label>Material name<input id="name" type="text" value="DENSE_RUBBER" maxlength="60"></label>
+<label>Bulk modulus K₀ · MPa<input type="number" id="bulk" step="any" min="0" placeholder="Blank = incompressible"></label><a href="volume.html" target="_blank" rel="noopener">Measure volume change ↗</a>
+<p>For incompressible rubber, use compatible hybrid elements.</p>
+<button class="outline" id="download" data-icon="download">Save material .inp</button><p><a href="materials.html" target="_blank" rel="noopener">Choose a model or assemble cards ↗</a></p>
+<details><summary>Preview material card</summary><pre id="card"></pre></details>
+</section>
+</aside>
+<section class="output" id="out" aria-live="polite">
+<div class="panel chartPanel">
+<p id="printnote"></p>
+<div class="bar"><h2 id="graphTitle">Nominal stress</h2><div class="plotTools"><select id="activeModel" aria-label="Active model" title="Active model"></select><select id="series" aria-label="Curve to inspect"></select>
+<button class="iconbtn" id="png" data-icon="download" aria-label="Save plot PNG" title="Save plot PNG"></button><button class="iconbtn" id="zoom" data-icon="expand" title="Expand plot" aria-label="Expand plot"></button></div></div>
+
+<canvas height="300" id="chart" role="img" aria-label="Measured and predicted curves"></canvas>
+
+<div id="stats"></div>
+</div>
+<div class="panel modelPanel"><div class="bar"><h2 id="tableTitle">Candidate models</h2><button id="save" class="link" data-icon="download">Export CSV</button></div>
+<div class="scroll"><table id="scores"></table></div>
+<p id="note"></p><div id="params"></div><div id="warning"></div></div>
+</section>
+</div>
+<footer>Local calculations only &nbsp; · &nbsp; N, mm, MPa, s &nbsp; · &nbsp; <a href="guide.html#math">Method &amp; limits</a> &nbsp; · &nbsp; <a href="guide.html#volume">Closed compression</a></footer>
+</main>
+</body></html>

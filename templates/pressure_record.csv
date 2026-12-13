@@ -1,0 +1,1 @@
+run_id,specimen_id,method,lot,orientation,cure,age_days,temperature_C,conditioning,skin,mass_g,volume0_mm3,bore_mm,height0_mm,cell_id,pressure_sensor,displacement_sensor,force_cell,calibration_date,blank_before,blank_after,reference_check,correction_file,pressure_rate_MPa_s,hold_s,fit_upper_MPa,resolution_mm,uncertainty_J,raw_file,leak_or_flash,exclusion_reason,notes

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rubber Calib · Lab tools</title>
+<script src="ui.js"></script><script defer src="ja.js"></script><script defer src="shell.js"></script>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="interface.css">
+<style>.layout{grid-template-columns:minmax(300px,40%) minmax(0,1fr)}#raw{height:215px}pre{font-size:14px}#results{max-height:530px;overflow:auto}#source{margin:0 0 14px}#options input[type=checkbox]{width:auto;margin-right:8px}#options label{display:block}#options select{width:100%;margin:6px 0}#opts input{max-width:170px}#kind{width:100%}#results th{position:sticky;top:0;background:var(--paper)} @media(max-width:850px){.layout{grid-template-columns:minmax(0,1fr)}}</style>
+<script src="engine.js" defer></script><script src="lab.js" defer></script><script src="workbench.js" defer></script></head>
+<body>
+<header id="top"></header>
+<main class="wrap">
+<div class="bar lead"><div><div class="kicker">03 / Data preparation &amp; checks</div><h1>Lab tools</h1></div><span id="badge" class="tag">Synthetic example</span></div>
+<div class="layout">
+<aside>
+<p><a href="records.html">Open table editor and custom plots ↗</a></p>
+<label>Task<select id="kind">
+<option value="legacy">Inspect MCalibration files</option>
+<option value="convert">Uniaxial stress and strain</option>
+<option value="prony">Shear relaxation · Prony</option>
+<option value="friction">Friction · one or two faces</option>
+<option value="skin">Paired surface comparison</option>
+<option value="score">Check model error</option>
+<option value="simulate">Virtual loading · dense rubber</option>
+</select></label>
+<p id="help"></p>
+<input type="file" id="source" aria-label="Import local file">
+<div id="options">
+<div id="conv"><label><input type="checkbox" id="log">Logarithmic strain</label>
+<label><input type="checkbox" id="true">True stress</label>
+<label>Stress units<select id="unit"><option value="1">MPa</option><option value="0.001">kPa</option><option value="0.000001">Pa</option><option value="0.006894757293">psi</option></select></label></div>
+<label id="relax">Fixed time constants in seconds<input id="times" value="0.1, 1, 10"></label>
+<label id="legacy">Project load case<select id="case"></select></label>
+<label id="confirmBox"><input type="checkbox" id="confirm">I verified uniaxial loading and negligible volume change for this case.</label>
+<div id="sim"><label>Material law<select id="law"></select></label><label>Mode<select id="mode"></select></label><label id="paramLabel" for="coeff"></label><input id="coeff"></div>
+</div>
+<div class="bar"><h2 id="inputLabel">Input</h2><button class="link" id="reset">Example</button></div>
+<textarea id="raw" aria-label="Source data" wrap="off" spellcheck="false"></textarea>
+<button class="action" id="calc">Calculate</button>
+<p role="alert" id="error"></p>
+</aside>
+<section class="panel"><div class="bar"><h2>Results</h2><button class="link" id="save" disabled>Save CSV ↓</button></div>
+<pre id="summary"></pre><div id="warn"></div>
+<button class="outline" id="branch" hidden>Save first uniaxial loading branch</button>
+<button class="outline" id="prony" hidden>Save Prony snippet</button>
+<div id="results" class="scroll"><table id="table"></table></div>
+<p id="detail"></p>
+</section></div>
+<footer>Local processing only · No model-specific subroutines are loaded. &nbsp; <a href="guide.html#audit">Feature audit</a> · <a href="guide.html#math">Methods and input formats</a></footer>
+</main></body></html>

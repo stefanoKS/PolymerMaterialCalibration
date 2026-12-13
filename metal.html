@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rubber Calib · Calibrate a metal</title><script src="ui.js"></script><script defer src="ja.js"></script><script defer src="shell.js"></script><script defer src="charts.js"></script>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="interface.css"><link rel="stylesheet" href="charts.css">
+<script defer src="engine.js"></script><script defer src="metal.js"></script><script defer src="views.js"></script><script defer src="metal-ui.js"></script>
+</head><body><header id="top"></header>
+<main class="wrap"><div class="bar lead"><div><div class="kicker">Metal &nbsp; / &nbsp; Monotonic tension</div><h1>Calibrate a metal</h1></div><span class="tag" id="status">Synthetic example</span></div>
+<div class="layout"><aside>
+<div class="bar"><h2>Tensile data</h2><button class="link" id="demo">Load example</button></div>
+<p>Use extensometer strain as a fraction. <a href="guide.html#metal">Specimens and units ↗</a></p>
+<select id="kind" aria-label="Material type"><option value="plastic">Elastic + isotropic hardening</option><option value="elastic">Linear elastic only</option></select>
+<input type="file" id="file" aria-label="Tensile data" accept=".txt,.csv,.tsv">
+<textarea id="csv" spellcheck="false" wrap="off" aria-label="Measured tensile data"></textarea>
+<details><summary>CSV formats</summary><p>strain,stress_MPa<br>or delta_mm,force_N<br>Append ,transverse for measured lateral strain. Start both gauges at zero.</p>
+<p>For a verified true table use plastic_strain,true_MPa with E and ν supplied.</p></details>
+<div class="pair"><label>Gauge · mm<input type="number" step="any" id="gauge"></label><label>Area · mm²<input type="number" step="any" id="area"></label></div>
+<div class="pair"><label>E · MPa<input type="number" step="any" id="E" placeholder="Fit from data"></label><label>Poisson ratio ν<input type="number" step="any" id="nu" placeholder="Fit transverse"></label></div>
+<label>Autograph range<select id="machine"><option value="both">Check both ranges</option><option value="500">500 N</option><option value="5000">5 kN</option></select></label><p><a href="guide.html#load-range" target="_blank" rel="noopener">Check the Autograph range ↗</a></p>
+<label>Elastic window end · strain<input type="number" step="any" id="limit"></label>
+<div id="plastic"><label>First yield · measured strain<input type="number" step="any" id="onset"></label><label>Last uniform strain<input type="number" step="any" id="max" placeholder="First maximum load"></label></div>
+<label>Material name<input id="name" value="METAL" maxlength="60"></label>
+<button id="run" class="action">Calculate metal properties</button><p id="error" role="alert"></p>
+<div id="exports"><button id="cardSave" class="outline">Save Abaqus .inp</button></div></aside>
+<section class="output" id="out" aria-live="polite">
+<div class="panel"><div class="bar"><h2 id="plotTitle">Tensile test</h2><button id="csvSave" class="link">Save hardening CSV ↓</button></div>
+<canvas id="chart" role="img" aria-label="Tensile curve"></canvas>
+<div id="stats"></div></div><div class="panel"><h2>Abaqus material</h2><p id="note"></p><div id="warning"></div><pre id="card"></pre>
+<a href="guide.html#link">Link the material to a model ↗</a></div></section></div>
+<footer>Local calculations &nbsp; · &nbsp; N, mm, MPa, s &nbsp; · &nbsp; <a href="guide.html#metal">Workflow, test method &amp; limits ↗</a></footer></main></body></html>

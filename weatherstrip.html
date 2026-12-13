@@ -1,0 +1,46 @@
+<section class="wsBlock" id="weatherstrip">
+<h2>What carries the load in a weatherstrip?</h2>
+<p>For a hollow bulb, first check how the walls bend and fold. The tool applies normal pressure. Friction can also transmit tangential force, even where the surface sticks.</p>
+<figure class="wsDrawing">
+<svg viewBox="0 0 580 210" role="img" aria-label="An open hollow bulb beside the same section under a flat tool. Its walls fold outward. Down arrows show normal loading and a horizontal arrow shows possible friction.">
+ <path class="wsFixture" d="M28 176h214v18H28zM339 176h214v18H339z"/>
+ <path class="wsWall" fill-rule="evenodd" d="M75 176v-10C-4 7 274 7 195 166v10ZM89 159C25 29 245 29 181 159Z"/>
+ <path class="wsFixture" d="M28 14h214v15H28z"/>
+ <path class="wsArrow" style="stroke:var(--muted)" d="M266 113h39m-9-8 9 8-9 8"/>
+ <path class="wsWall" fill-rule="evenodd" d="M386 176v-10C292 124 368 76 402 76h88C524 76 600 124 506 166v10ZM399 159C323 126 371 91 403 91h86C521 91 569 126 493 159Z"/>
+ <path class="wsFixture" d="M339 59h214v16H339z"/>
+ <path class="wsArrow" d="M408 17v34m-6-8 6 8 6-8M446 17v34m-6-8 6 8 6-8M484 17v34m-6-8 6 8 6-8"/>
+ <path class="wsSlip" d="M489 76h56m-8-6 8 6-8 6"/>
+ <path class="wsGhost" d="M386 166C307 7 585 7 506 166"/>
+</svg>
+<figcaption><span>Free section</span><span>Under compression</span></figcaption>
+<div class="wsLegend"><span>Normal load</span><span>Possible friction</span><span>Wall bending</span></div>
+<small>Illustration only. The dashed line marks the original section. Friction direction depends on relative motion.</small>
+</figure>
+<p><strong>Check both sides of a bend.</strong> The outside tends to stretch and the inside tends to shorten. A solid pad or sponge wall can also compress directly. The hollow space and the cells in sponge rubber are different sources of compliance.</p>
+<p><strong>Measure force and shape together.</strong> Track the crest and both sidewalls from first contact through the installed gap. Record the real mounting, vent condition and closing path. CLD alone cannot identify the internal stress state.</p>
+<p>In Abaqus, compare RF along the closing axis with the test. Check CPRESS for normal pressure, CSHEAR for interface shear and CSLIP for slip. Examine S and LE through the wall in local directions.</p>
+<p class="wsLinks"><a href="correlate.html">CLD &amp; shape</a> · <a href="#link">Abaqus workflow</a> · <a href="https://patents.google.com/patent/JP2005178717A/ja">Example of a folding wall ↗</a></p>
+</section>
+<section class="wsBlock" id="load-range">
+<h2>Which Autograph covers the test?</h2>
+<p>Use total force for a complete part. For a uniform extrusion, multiply force per length by the loaded length. Check that the force scales with length before using this estimate.</p>
+<div id="forcePlanner">
+<div class="rangeHead"><strong>Expected test range</strong><button type="button" class="link" id="forceDemo">Load example</button></div>
+<div class="rangeInput">
+<label>Input units<select id="forceUnit"><option value="line">N/mm</option><option value="total">N</option></select></label>
+<label>Loaded length · mm<input type="number" id="lengthWS" min="0" step="any" value="100"></label>
+<label><span id="minCaption">Lowest point · N/mm</span><input type="number" id="lowWS" min="0" step="any" value="0.02"></label>
+<label><span id="peakCaption">Upper estimate · N/mm</span><input type="number" id="highWS" min="0" step="any" value="0.30"></label>
+<label>Additional load · N<input type="number" id="extraWS" min="0" step="any" placeholder="To assess"></label>
+</div>
+<p class="rangeHelp">Use the smallest nonzero force you need to resolve. Include preload, fixture weight carried by the cell, uncertainty and overshoot in the additional load. Enter zero only if already included.</p>
+<div id="forceSummary" role="status"><span id="forceType">Illustrative inputs</span><strong id="forceNumbers"></strong></div>
+<p class="rangeHelp">Enter the verified lower limit for the loading direction and the lowest applicable upper limit across the calibrated range, fixture, cell and frame. All limits are in N.</p>
+<div id="forceRows">
+<div class="rangeLine" data-nominal="500"><b>500 N</b><label>Lower limit<input id="min500" type="number" min="0" step="any" placeholder="N"></label><label>Upper limit<input id="max500" type="number" min="0" step="any" max="500" placeholder="≤ 500 N"></label><output></output></div>
+<div class="rangeLine" data-nominal="5000"><b>5 kN</b><label>Lower limit<input id="min5000" type="number" min="0" step="any" placeholder="N"></label><label>Upper limit<input id="max5000" type="number" min="0" step="any" max="5000" placeholder="≤ 5000 N"></label><output></output></div>
+</div>
+<p class="rangeHelp">This checks the entered force interval only. Verify accuracy, noise, stroke, speed and equipment ratings before testing. If neither setup resolves the low end, evaluate a compatible lower-capacity cell.</p>
+</div>
+</section>

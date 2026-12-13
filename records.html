@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rubber Calib · Edit and plot test records</title><script src="ui.js"></script><script defer src="ja.js"></script><script defer src="shell.js"></script><script defer src="charts.js"></script>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="interface.css"><link rel="stylesheet" href="charts.css">
+<script defer src="engine.js"></script><script defer src="records.js"></script><script defer src="views.js"></script><script defer src="records-ui.js"></script>
+</head><body><header id="top"></header>
+<main class="wrap"><div class="bar lead"><div><div class="kicker">Lab tools &nbsp; / &nbsp; Numeric table</div><h1>Edit and plot test records</h1></div><span class="tag" id="status">Synthetic example</span></div>
+<div class="layout"><aside>
+<div class="bar"><h2>CSV table</h2><button class="link" id="demo">Load example</button></div>
+<p>Numeric columns with plain headers. Preserve the original export. <a href="prepare.html">Reduce machine data ↗</a></p>
+<input id="file" type="file" accept=".txt,.tsv,.csv" aria-label="Load numeric record">
+<textarea id="csv" wrap="off" aria-label="Paste or edit numeric table" spellcheck="false"></textarea>
+<button class="action" id="run">Read table</button>
+<p id="error" role="alert"></p>
+<div id="exports">
+<h2>Processing</h2><label>Column<select id="column"></select></label>
+<div class="pair"><label>First row<input id="first" type="number" value="1"></label><label>Last row<input id="last" type="number"></label></div>
+<label>Operation<select id="op"></select></label>
+<p id="hint"></p><label id="settings">Setting<input id="arg"></label>
+<button class="outline" id="apply">Apply to working copy</button>
+<div class="bar"><button id="undo" class="link">Undo</button><button id="redo" class="link">Redo</button><button id="clear" class="link">Clear table</button></div>
+<p id="issue" role="alert"></p>
+<button id="save" class="outline">Save edited CSV</button><button id="log" class="outline">Save processing log</button>
+<button id="copy" class="link">Copy working table</button></div></aside>
+<section class="output" id="out" aria-live="polite">
+<div class="panel" id="figure">
+<div class="pair"><label>X axis<select id="x" style="width:100%"></select></label><label>Y axis<select id="y" style="width:100%"></select></label></div>
+<canvas id="chart" role="img" aria-label="Selected data columns"></canvas>
+<div class="bar"><div><button id="fit" class="link">Fit</button> <button id="plus" class="link">Zoom +</button> <button id="minus" class="link">Zoom −</button></div><div id="pan"></div>
+<label><input style="width:auto" id="lock" type="checkbox"> Lock limits</label></div>
+<details><summary>Plot appearance</summary><div class="pair"><label>Font<select id="font"><option>Segoe UI</option><option>Arial</option><option>Georgia</option><option>Consolas</option></select></label><label>Background<input id="bg" type="color" value="#ffffff"></label></div></details>
+<div class="bar"><button id="refresh" class="link">Refresh</button><button class="link" id="fullscreen">Full screen</button><button class="link" id="image">Copy image</button><button class="link" id="png">Save PNG ↓</button></div></div>
+<div class="panel"><div class="bar"><h2 id="count"></h2><label>Go to row<input id="goto" type="number" value="1" min="1" style="width:90px"></label></div>
+<div class="scroll list"><table id="table"></table></div><p class="plain" id="history"></p></div></section></div>
+<footer>Local calculations &nbsp; · &nbsp; N, mm, MPa, s &nbsp; · &nbsp; <a href="guide.html#math">Workflow, test method &amp; limits ↗</a></footer></main></body></html>

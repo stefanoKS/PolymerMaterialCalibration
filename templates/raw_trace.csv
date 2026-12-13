@@ -1,0 +1,1 @@
+run_id,time_s,cycle,phase,stroke_mm,local_delta_mm,gap_mm,axial_N,N1_N,N2_N,slip_mm,blank_drag_N,temperature_C,transverse_strain

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rubber Calib · Build a material library</title><script src="ui.js"></script><script defer src="ja.js"></script><script defer src="shell.js"></script>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="interface.css">
+<script defer src="engine.js"></script><script defer src="metal.js"></script><script defer src="views.js"></script><script defer src="materials-ui.js"></script>
+</head><body><header id="top"></header>
+<main class="wrap"><div class="bar lead"><div><div class="kicker">Abaqus &nbsp; / &nbsp; Assembly materials</div><h1>Build a material library</h1></div><span class="tag" id="status">Synthetic example</span></div>
+<div class="layout"><aside>
+<h2>Choose a calibration route</h2>
+<label>Measured behavior<select id="route"></select></label>
+<p id="advice"></p><a id="go" target="_blank" rel="noopener"></a>
+<div id="exports">
+<div class="bar"><h2>Add one card</h2><button class="link" id="new">New</button></div>
+<label>Material include<input type="file" id="file" accept=".inp,.inc,.txt"></label>
+<textarea id="input" aria-label="Abaqus material block" placeholder="Paste one material block here" wrap="off" spellcheck="false"></textarea>
+<label>Source and revision<input id="info" placeholder="Lot, condition, fit report, owner"></label>
+<button class="action" id="add">Add to library</button>
+<p role="alert" id="error"></p>
+<button id="demo" class="outline">Load synthetic library</button></div></aside>
+<section class="output" id="out" aria-live="polite">
+<div class="panel"><div class="bar"><h2>Materials</h2><button id="save" class="link">Save library JSON ↓</button></div>
+<p class="plain">Choose one material per section name. Each card is an independent, reviewed definition. Save this library before navigating away.</p>
+<div class="scroll"><table id="list"></table></div>
+<div class="bar"><label>Reopen library<input type="file" id="restore" accept=".json"></label><button class="link" id="empty">Clear library</button></div></div>
+<div class="panel"><div class="bar"><h2>Selected material blocks</h2><button class="link" id="copy">Copy include</button></div>
+<pre id="card"></pre><div id="warning"></div>
+<p class="plain">Name and block checks only. Review units, parameters and solver compatibility before running.</p>
+<div class="bar"><button class="action" id="download">Save material.inp</button><a href="guide.html#link">Abaqus workflow ↗</a></div></div></section></div>
+<footer>Local calculations &nbsp; · &nbsp; N, mm, MPa, s &nbsp; · &nbsp; <a href="guide.html#link">Workflow, test method &amp; limits ↗</a></footer></main></body></html>

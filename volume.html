@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rubber Calib · Volume change</title><script src="ui.js"></script><script defer src="ja.js"></script><script defer src="shell.js"></script><script defer src="charts.js"></script>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="interface.css"><link rel="stylesheet" href="charts.css">
+<script defer src="engine.js"></script><script defer src="volume.js"></script><script defer src="views.js"></script><script defer src="volume-ui.js"></script>
+</head><body><header id="top"></header>
+<main class="wrap"><div class="bar lead"><div><div class="kicker">Compressibility &nbsp; / &nbsp; Dense rubber</div><h1>Measure volume change</h1></div><span class="tag" id="status">Synthetic example</span></div>
+<div class="layout"><aside>
+<div class="bar"><h2>Test method</h2><button id="demo" class="link">Load example</button></div>
+<label>Select a measurement<select id="mode">
+<option value="hydro">Hydrostatic · pressure and J</option>
+<option value="loss">Hydrostatic · volume loss</option>
+<option value="die">Closed die · axial force</option>
+<option value="lateral">Free coupon · three strains</option>
+</select></label>
+<p id="help"></p><p><a id="template" download>CSV template ↓</a> · <a href="guide.html#volume" target="_blank" rel="noopener">Test protocol ↗</a></p>
+<input type="file" id="file" accept=".csv,.tsv,.txt" aria-label="Load one specimen">
+<textarea id="data" aria-label="Data for one specimen" spellcheck="false" wrap="off"></textarea>
+<div id="cell"><label>Specimen V₀ · mm³<input type="number" step="any" id="volume"></label></div>
+<div id="die"><label>Autograph range<select id="machine"><option value="both">Check both ranges</option><option value="500">500 N</option><option value="5000">5 kN</option></select></label><p><a href="guide.html#load-range" target="_blank" rel="noopener">Check the Autograph range ↗</a></p>
+<div class="pair"><label>Bore Ø · mm<input type="number" id="diameter" step="any"></label><label>Initial h · mm<input type="number" id="height" step="any"></label></div>
+<label>Matched G₀ · MPa, optional<input id="G" type="number" step="any" placeholder="For ideal small-strain estimate"></label></div>
+<label id="window">Initial fit through · MPa<input type="number" step="any" id="limit" placeholder="Choose a low-stress interval"></label>
+<button class="action" id="run">Calculate response</button><p role="alert" id="error"></p>
+<div id="exports"><button class="outline" id="download">Save reduction CSV</button><button class="outline" id="keyword">Save Abaqus volumetric data</button></div>
+</aside><section class="output" id="out" aria-live="polite">
+<div class="panel"><div class="bar"><h2 id="title"></h2><small>One specimen · one branch</small></div>
+
+<canvas id="chart" role="img" aria-label="Pressure or axial stress against volume loss"></canvas><div id="stats"></div></div>
+<div class="panel"><h2 id="result"></h2><p id="note"></p><div id="warning"></div><pre id="parameters"></pre>
+<a href="guide.html#volume">Interpret the result and check uncertainty ↗</a></div>
+<div class="panel"><h2>Reduced readings</h2><small>First 100 readings. CSV includes all rows.</small><div class="scroll list"><table id="values"></table></div></div>
+</section></div><footer>Local calculations &nbsp; · &nbsp; N, mm, MPa &nbsp; · &nbsp; <a href="guide.html#tests">Complete test matrix ↗</a></footer></main></body></html>

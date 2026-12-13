@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rubber Calib · Data preparation</title>
+<script src="ui.js"></script><script defer src="ja.js"></script><script defer src="shell.js"></script>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="interface.css"><style>
+#raw{height:174px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}select{width:100%;margin-top:4px}
+#mode,#role{margin-bottom:12px}#preview{max-height:440px}#preview th{position:sticky;top:0;background:var(--paper)}
+#history{max-height:145px;overflow:auto}#file{width:100%}summary{margin-top:10px}
+</style><script defer src="engine.js"></script><script defer src="prepare.js"></script></head>
+<body><header id="top"></header>
+<main class="wrap"><div class="bar lead"><div><div class="kicker">04 / Coupon data</div><h1>Prepare machine records</h1></div><span class="tag" id="source">Synthetic example</span></div>
+<div class="layout">
+<aside>
+<h2>1 · Select one test</h2>
+<p>Choose a delimited text export. Specify the first numeric line, then select two channels. Crop loading and unloading separately. <a href="records.html">Edit columns and plot raw data ↗</a></p>
+<input id="file" type="file" accept=".txt,.csv,.tsv" aria-label="Machine export">
+<textarea id="raw" aria-label="Raw measurements" wrap="off" spellcheck="false">Time (s),Local change (mm),Load (N)
+0,0,0
+1,1,2.1
+2,2,4.1
+3,3,5.9
+4,4,7.3
+5,5,8.7</textarea>
+<div class="fields"><label>First data line<input id="start" type="number" value="2" min="1"></label><label>Last line<input type="number" id="end" placeholder="To end"></label>
+<label>Displacement column<input id="x" type="number" min="1" value="2"></label><label>Force column<input id="y" type="number" min="1" value="3"></label>
+<label>Original gauge · mm<input type="number" id="gauge" min="0" value="20"></label><label>Original area · mm²<input type="number" id="area" min="0" value="8"></label>
+<label>Multiplier to mm<input type="number" id="gx" value="1"></label><label>Multiplier to N<input type="number" id="gy" value="1"></label>
+</div>
+<label><input type="checkbox" style="width:auto" id="zero"> Subtract both first values</label>
+<p>Columns start at 1. Use a negative multiplier when compression was recorded positive. Select local gauge motion. Check preload before zeroing.</p>
+<button id="load" class="action">Reduce to nominal strain and stress</button><p id="error" role="alert"></p>
+</aside>
+<section class="output">
+<div class="panel"><div class="bar"><h2>2 · Review one loading branch</h2><div><button class="link" id="undo">Undo</button> <button class="link" id="redo">Redo</button></div></div>
+<div class="fields"><label>Series ID<input id="id" value="Test_01"></label><label>Loading mode<select id="mode"><option>tension</option><option>compression</option><option>planar</option><option>shear</option></select></label></div>
+<div class="fields"><label>Role<select id="role"><option>fit</option><option>check</option></select></label><label>Processing setting<input type="number" id="size" min="1" value="3"></label></div>
+<div class="bar"><button id="smooth" class="link">Smooth stress · odd window</button><button id="resample" class="link">Resample · point count</button><button id="reverse" class="link">Reverse row order</button></div>
+<p id="description">Inspect original rows before reducing.</p>
+<div id="preview" class="scroll"><table id="data"></table></div>
+<div id="history"></div></div>
+<div class="panel"><h2>3 · Assemble the fit file</h2>
+<p>Use fresh series IDs to add repeat tests. Changing the raw file leaves the assembled series in this tab until you reload the page.</p>
+<div class="bar"><button class="action" id="add">Add series</button><button class="outline" id="save">Save assembled CSV ↓</button><button id="log" class="link">Processing log ↓</button></div>
+<label>Merge an existing coupon CSV<input type="file" id="merge" accept=".csv,.tsv,.txt"></label>
+<small>Inactive series stay in the list and are excluded from the assembled CSV. Duplicates are inactive by default.</small>
+<div id="list"></div><p id="message" role="alert"></p></div>
+</section>
+</div></main></body></html>

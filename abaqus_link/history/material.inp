@@ -1,0 +1,32 @@
+** RUBBER CALIB / SYNTHETIC DEMO ONLY
+** MPa, mm, N. Incompressible stress fit. Equilibrium backbone. No friction.
+** Incompressible Abaqus/Standard. Use compatible hybrid solids.
+*MATERIAL, NAME=DEMO_SOFT
+*HYPERELASTIC, NEO HOOKE
+2.7500000000e-1, 0.
+*MULLINS EFFECT
+2.0000000000e+0, 4.9999999999e-2, 2.2000000000e-1
+** RUBBER CALIB / SYNTHETIC DEMO ONLY
+** MPa, mm, N. Incompressible stress fit. Equilibrium backbone. No friction.
+** Incompressible Abaqus/Standard. Use compatible hybrid solids.
+*MATERIAL, NAME=DEMO_RATE
+*HYPERELASTIC, NEO HOOKE, MODULI=LONG TERM
+2.7500000000e-1, 0.
+** Shear only. Long-term backbone, seconds. No bulk relaxation.
+*VISCOELASTIC, TIME=PRONY
+2.5000000000e-1, 0., 1.0000000000e-1
+1.4000000000e-1, 0., 1.0000000000e+0
+6.0000000000e-2, 0., 1.0000000000e+1
+** RUBBER CALIB / SYNTHETIC DEMO ONLY
+** MPa, mm, N. Incompressible stress fit. Equilibrium backbone. No friction.
+** Incompressible Abaqus/Standard. Use compatible hybrid solids.
+*MATERIAL, NAME=DEMO_BOTH
+*HYPERELASTIC, NEO HOOKE, MODULI=LONG TERM
+2.7500000000e-1, 0.
+*MULLINS EFFECT
+2.0000000000e+0, 4.9999999999e-2, 2.2000000000e-1
+** Shear only. Long-term backbone, seconds. No bulk relaxation.
+*VISCOELASTIC, TIME=PRONY
+2.5000000000e-1, 0., 1.0000000000e-1
+1.4000000000e-1, 0., 1.0000000000e+0
+6.0000000000e-2, 0., 1.0000000000e+1

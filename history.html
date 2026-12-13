@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rubber Calib · Fit softening and relaxation</title><script src="ui.js"></script><script defer src="ja.js"></script><script defer src="shell.js"></script><script defer src="charts.js"></script>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="interface.css"><link rel="stylesheet" href="charts.css">
+<script defer src="engine.js"></script><script defer src="lab.js"></script><script defer src="history.js"></script><script defer src="views.js"></script><script defer src="history-ui.js"></script>
+</head><body><header id="top"></header>
+<main class="wrap"><div class="bar lead"><div><div class="kicker">Dense rubber &nbsp; / &nbsp; History effects</div><h1>Fit softening and relaxation</h1></div><span class="tag" id="status">Synthetic example</span></div>
+<div class="layout"><aside>
+<div class="bar"><h2>Equilibrium data</h2><button class="link" id="demo">Load example</button></div>
+<p>One fresh specimen per series. Include unloading from two or more peak strains for Mullins. <a href="guide.html#history">Test protocol ↗</a></p>
+<input type="file" id="file" accept=".csv,.txt,.tsv" aria-label="Equilibrium test">
+<textarea id="csv" wrap="off" spellcheck="false" aria-label="Equilibrium test data"></textarea>
+<label>Virgin backbone<select id="law"></select></label>
+<label class="check"><input type="checkbox" id="damage" checked> Mullins · Ogden–Roxburgh</label>
+<label>Viscoelasticity<select id="source"><option value="relaxation">Shear ramp and relaxation</option><option value="dma">Shear DMA · storage and loss</option><option value="off">Off</option></select></label>
+<div id="time">
+<input type="file" id="timefile" accept=".csv,.txt,.tsv" aria-label="Shear response">
+<textarea id="rate" aria-label="Shear response data" wrap="off" spellcheck="false"></textarea>
+<label>Prony times · s<input id="times" placeholder="0.1,1,10"></label></div>
+<details><summary>Data layout and model limits</summary><p>series,mode,role,time_s,strain,stress_MPa<br>Use fit or check, signed nominal stress, engineering strains and consistently relaxed readings.</p>
+<p>Use time_s,gamma,tau_MPa for shear history or Hz,storage_MPa,loss_MPa for isothermal DMA. Enter 1–6 candidate times.</p></details>
+<label>Material name<input id="name" value="EPDM_HISTORY"></label>
+<label>Measured K₀ · MPa<input type="number" step="any" id="bulk" placeholder="Blank = incompressible"></label><p><a href="volume.html" target="_blank" rel="noopener">Measure volume change ↗</a></p>
+<button class="action" id="run">Fit and assemble material</button>
+<p id="error" role="alert"></p><div id="exports"><button id="save" class="outline">Save Abaqus .inp</button></div></aside>
+<section class="output" id="out" aria-live="polite">
+<div class="panel"><div class="bar"><h2>Equilibrium response</h2><select id="series" aria-label="Series"></select></div>
+
+<canvas id="chart" role="img" aria-label="Equilibrium loading and unloading"></canvas>
+<div class="bar"><button id="historySave" class="link">Save predictions CSV ↓</button></div>
+<div id="stats"></div><p id="note"></p><div id="warning"></div></div>
+<div class="panel" id="response"><div class="bar"><h2>Shear spectrum</h2><select id="quantity" aria-label="Modulus"><option>Storage</option><option>Loss</option></select></div>
+
+<canvas id="timeplot" role="img" aria-label="Shear history or dynamic moduli"></canvas>
+<div id="params"></div><button class="link" id="rateSave">Save shear fit CSV ↓</button></div>
+<div class="panel"><h2>Abaqus/Standard</h2><p>Run the combined history in Abaqus with physical step durations. These plots show the two identification tests separately.</p><pre id="card"></pre><a href="guide.html#history">Verification cases and limits ↗</a></div></section></div>
+<footer>Local calculations &nbsp; · &nbsp; N, mm, MPa, s &nbsp; · &nbsp; <a href="guide.html#history">Workflow, test method &amp; limits ↗</a></footer></main></body></html>

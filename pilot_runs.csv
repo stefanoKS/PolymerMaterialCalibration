@@ -1,0 +1,117 @@
+id,stage,lot,fixture,history,level,rate,face_pressure,slip_speed,dwell,geometry,use,replicate,temperature_C,contact_state,specimen_id,raw_file,notes
+A001,A,L1,T,virgin + repeat to 5 loops,T_max,E0,,,,nominal,primary fit,1,23,,,,Uniaxial dumbbell. Local axial + width + thickness on uniform gauge. Record direction.
+A002,A,L1,T,virgin + repeat to 5 loops,T_max,E0,,,,nominal,primary fit,2,23,,,,Uniaxial dumbbell. Local axial + width + thickness on uniform gauge. Record direction.
+A003,A,L1,T,virgin + repeat to 5 loops,T_max,E0,,,,nominal,primary fit,3,23,,,,Uniaxial dumbbell. Local axial + width + thickness on uniform gauge. Record direction.
+A004,A,L1,P,virgin + repeat to 5 loops,P_max,E0,,,,nominal,primary fit,1,23,,,,
+A005,A,L1,P,virgin + repeat to 5 loops,P_max,E0,,,,nominal,primary fit,2,23,,,,
+A006,A,L1,P,virgin + repeat to 5 loops,P_max,E0,,,,nominal,primary fit,3,23,,,,
+A007,A,L1,C,virgin + repeat to 5 loops,C_max,E0,,,,nominal,coupon check,1,23,,,,
+A008,A,L1,C,virgin + repeat to 5 loops,C_max,E0,,,,nominal,coupon check,2,23,,,,
+A009,A,L1,C,virgin + repeat to 5 loops,C_max,E0,,,,nominal,coupon check,3,23,,,,
+A010,A,L1,R,ramp + hold + release + recovery,low,service ramp,,,D1 or longer,nominal,history fit,1,23,,,,
+A011,A,L1,R,ramp + hold + release + recovery,low,service ramp,,,D1 or longer,nominal,history fit,2,23,,,,
+A012,A,L1,R,ramp + hold + release + recovery,low,service ramp,,,D1 or longer,nominal,history fit,3,23,,,,
+A013,A,L1,R,ramp + hold + release + recovery,work,service ramp,,,D1 or longer,nominal,history fit,1,23,,,,
+A014,A,L1,R,ramp + hold + release + recovery,work,service ramp,,,D1 or longer,nominal,history fit,2,23,,,,
+A015,A,L1,R,ramp + hold + release + recovery,work,service ramp,,,D1 or longer,nominal,history fit,3,23,,,,
+A016,A,L1,R,ramp + hold + release + recovery,high,service ramp,,,D1 or longer,nominal,history fit,1,23,,,,
+A017,A,L1,R,ramp + hold + release + recovery,high,service ramp,,,D1 or longer,nominal,history fit,2,23,,,,
+A018,A,L1,R,ramp + hold + release + recovery,high,service ramp,,,D1 or longer,nominal,history fit,3,23,,,,
+A019,A,L1,F,slide + hold + reverse,fixed pressure,,P0,V0,D0,nominal,contact fit,1,23,service,,,
+A020,A,L1,F,slide + hold + reverse,fixed pressure,,P0,V0,D0,nominal,contact fit,2,23,service,,,
+A021,A,L1,F,slide + hold + reverse,fixed pressure,,P0,V0,D0,nominal,contact fit,3,23,service,,,
+A022,A,L1,F,slide + hold + reverse,fixed pressure,,P0,V0,D1,nominal,contact fit,1,23,service,,,
+A023,A,L1,F,slide + hold + reverse,fixed pressure,,P0,V0,D1,nominal,contact fit,2,23,service,,,
+A024,A,L1,F,slide + hold + reverse,fixed pressure,,P0,V0,D1,nominal,contact fit,3,23,service,,,
+A025,A,L1,Q,part compression and release,service gap,service,,,,nominal,part check,1,23,service,,,"Synchronize corrected gap, force and tracked profile. Record loaded length."
+A026,A,L1,Q,part compression and release,service gap,service,,,,nominal,part check,2,23,service,,,"Synchronize corrected gap, force and tracked profile. Record loaded length."
+A027,A,L1,Q,part compression and release,service gap,service,,,,nominal,part check,3,23,service,,,"Synchronize corrected gap, force and tracked profile. Record loaded length."
+A028,A,L1,Q,part compression and release,service gap,service,,,,nominal,part check,4,23,service,,,"Synchronize corrected gap, force and tracked profile. Record loaded length."
+A029,A,L1,Q,part compression and release,service gap,service,,,,nominal,part check,5,23,service,,,"Synchronize corrected gap, force and tracked profile. Record loaded length."
+A030,A,L1,A,insert + hold + extract,installed,service,,,D0,nominal,development check,1,23,service,,,
+A031,A,L1,A,insert + hold + extract,installed,service,,,D0,nominal,development check,2,23,service,,,
+A032,A,L1,A,insert + hold + extract,installed,service,,,D0,nominal,development check,3,23,service,,,
+A033,A,L1,A,insert + hold + extract,installed,service,,,D0,nominal,development check,4,23,service,,,
+A034,A,L1,A,insert + hold + extract,installed,service,,,D0,nominal,development check,5,23,service,,,
+A035,A,L1,A,insert + hold + extract,installed,service,,,D1,nominal,development check,1,23,service,,,
+A036,A,L1,A,insert + hold + extract,installed,service,,,D1,nominal,development check,2,23,service,,,
+A037,A,L1,A,insert + hold + extract,installed,service,,,D1,nominal,development check,3,23,service,,,
+A038,A,L1,A,insert + hold + extract,installed,service,,,D1,nominal,development check,4,23,service,,,
+A039,A,L1,A,insert + hold + extract,installed,service,,,D1,nominal,development check,5,23,service,,,
+B040,B,L1,B,virgin + repeat to 5 loops,B_max,E0,,,,nominal,primary fit,1,23,,,,
+B041,B,L1,B,virgin + repeat to 5 loops,B_max,E0,,,,nominal,primary fit,2,23,,,,
+B042,B,L1,B,virgin + repeat to 5 loops,B_max,E0,,,,nominal,primary fit,3,23,,,,
+B043,B,L1,T,virgin + repeat to 5 loops,T_max,low rate,,,,nominal,rate fit,1,23,,,,Uniaxial dumbbell. Local axial + width + thickness on uniform gauge. Record direction.
+B044,B,L1,T,virgin + repeat to 5 loops,T_max,low rate,,,,nominal,rate fit,2,23,,,,Uniaxial dumbbell. Local axial + width + thickness on uniform gauge. Record direction.
+B045,B,L1,T,virgin + repeat to 5 loops,T_max,low rate,,,,nominal,rate fit,3,23,,,,Uniaxial dumbbell. Local axial + width + thickness on uniform gauge. Record direction.
+B046,B,L1,T,virgin + repeat to 5 loops,T_max,high rate,,,,nominal,rate fit,1,23,,,,Uniaxial dumbbell. Local axial + width + thickness on uniform gauge. Record direction.
+B047,B,L1,T,virgin + repeat to 5 loops,T_max,high rate,,,,nominal,rate fit,2,23,,,,Uniaxial dumbbell. Local axial + width + thickness on uniform gauge. Record direction.
+B048,B,L1,T,virgin + repeat to 5 loops,T_max,high rate,,,,nominal,rate fit,3,23,,,,Uniaxial dumbbell. Local axial + width + thickness on uniform gauge. Record direction.
+B049,B,L1,T,3 increasing maxima and unloads,low + work + high,E0,,,,nominal,softening fit,1,23,,,,Include relaxed stations on rising maxima and unloads. Preserve full trace.
+B050,B,L1,T,3 increasing maxima and unloads,low + work + high,E0,,,,nominal,softening fit,2,23,,,,Include relaxed stations on rising maxima and unloads. Preserve full trace.
+B051,B,L1,T,3 increasing maxima and unloads,low + work + high,E0,,,,nominal,softening fit,3,23,,,,Include relaxed stations on rising maxima and unloads. Preserve full trace.
+B052,B,L1,F,slide + hold + reverse,fixed pressure,,PL,V0,D0,nominal,contact fit,1,23,service,,,
+B053,B,L1,F,slide + hold + reverse,fixed pressure,,PL,V0,D0,nominal,contact fit,2,23,service,,,
+B054,B,L1,F,slide + hold + reverse,fixed pressure,,PL,V0,D0,nominal,contact fit,3,23,service,,,
+B055,B,L1,F,slide + hold + reverse,fixed pressure,,PH,V0,D0,nominal,contact fit,1,23,service,,,
+B056,B,L1,F,slide + hold + reverse,fixed pressure,,PH,V0,D0,nominal,contact fit,2,23,service,,,
+B057,B,L1,F,slide + hold + reverse,fixed pressure,,PH,V0,D0,nominal,contact fit,3,23,service,,,
+B058,B,L1,F,slide + hold + reverse,fixed pressure,,P0,VL,D0,nominal,contact fit,1,23,service,,,
+B059,B,L1,F,slide + hold + reverse,fixed pressure,,P0,VL,D0,nominal,contact fit,2,23,service,,,
+B060,B,L1,F,slide + hold + reverse,fixed pressure,,P0,VL,D0,nominal,contact fit,3,23,service,,,
+B061,B,L1,F,slide + hold + reverse,fixed pressure,,P0,VH,D0,nominal,contact fit,1,23,service,,,
+B062,B,L1,F,slide + hold + reverse,fixed pressure,,P0,VH,D0,nominal,contact fit,2,23,service,,,
+B063,B,L1,F,slide + hold + reverse,fixed pressure,,P0,VH,D0,nominal,contact fit,3,23,service,,,
+M082,M,L1,S,bonded simple shear + unload,gamma_max,E0,,,,matched double shear,independent check,1,23,,,,Two blocks per run. Local shear displacement and bond integrity.
+M083,M,L1,S,bonded simple shear + unload,gamma_max,E0,,,,matched double shear,independent check,2,23,,,,Two blocks per run. Local shear displacement and bond integrity.
+M084,M,L1,S,bonded simple shear + unload,gamma_max,E0,,,,matched double shear,independent check,3,23,,,,Two blocks per run. Local shear displacement and bond integrity.
+M085,M,L1,SR,small shear ramp + hold,gamma_lin,SR0,,,plateau,matched double shear,spectrum fit,1,23,,,,Two blocks per run. Record applied ramp and actual shear stress.
+M086,M,L1,SR,small shear ramp + hold,gamma_lin,SR0,,,plateau,matched double shear,spectrum fit,2,23,,,,Two blocks per run. Record applied ramp and actual shear stress.
+M087,M,L1,SR,small shear ramp + hold,gamma_lin,SR0,,,plateau,matched double shear,spectrum fit,3,23,,,,Two blocks per run. Record applied ramp and actual shear stress.
+M088,M,L1,SR,small shear ramp + hold,gamma_check,SR1,,,plateau,matched double shear,spectrum check,1,23,,,,Two blocks per run. Independent amplitude and speed inside linear range.
+M089,M,L1,SR,small shear ramp + hold,gamma_check,SR1,,,plateau,matched double shear,spectrum check,2,23,,,,Two blocks per run. Independent amplitude and speed inside linear range.
+M090,M,L1,SR,small shear ramp + hold,gamma_check,SR1,,,plateau,matched double shear,spectrum check,3,23,,,,Two blocks per run. Independent amplitude and speed inside linear range.
+M091,M,L1,T,stepped virgin uniaxial + unload,T_max,EQ,,,plateau,nominal,equilibrium fit,1,23,,,,Store end-of-hold points per declared criterion plus full time history.
+M092,M,L1,T,stepped virgin uniaxial + unload,T_max,EQ,,,plateau,nominal,equilibrium fit,2,23,,,,Store end-of-hold points per declared criterion plus full time history.
+M093,M,L1,T,stepped virgin uniaxial + unload,T_max,EQ,,,plateau,nominal,equilibrium fit,3,23,,,,Store end-of-hold points per declared criterion plus full time history.
+M094,M,L1,P,stepped virgin planar + unload,P_max,EQ,,,plateau,nominal,equilibrium fit,1,23,,,,Store end-of-hold points per declared criterion plus full time history.
+M095,M,L1,P,stepped virgin planar + unload,P_max,EQ,,,plateau,nominal,equilibrium fit,2,23,,,,Store end-of-hold points per declared criterion plus full time history.
+M096,M,L1,P,stepped virgin planar + unload,P_max,EQ,,,plateau,nominal,equilibrium fit,3,23,,,,Store end-of-hold points per declared criterion plus full time history.
+M097,M,L1,B,stepped virgin equibiaxial + unload,B_max,EQ,,,plateau,nominal,equilibrium fit,1,23,,,,Store end-of-hold points per declared criterion plus full time history.
+M098,M,L1,B,stepped virgin equibiaxial + unload,B_max,EQ,,,plateau,nominal,equilibrium fit,2,23,,,,Store end-of-hold points per declared criterion plus full time history.
+M099,M,L1,B,stepped virgin equibiaxial + unload,B_max,EQ,,,plateau,nominal,equilibrium fit,3,23,,,,Store end-of-hold points per declared criterion plus full time history.
+K100,K,L1,KH,hydrostatic ramp + holds + release,p_range,K_rate,,,K_hold,qualified pressure cell,bulk fit,1,23,,,,Correct system loss at matched p and T. Record J and pressure.
+K101,K,L1,KH,hydrostatic ramp + holds + release,p_range,K_rate,,,K_hold,qualified pressure cell,bulk fit,2,23,,,,Correct system loss at matched p and T. Record J and pressure.
+K102,K,L1,KH,hydrostatic ramp + holds + release,p_range,K_rate,,,K_hold,qualified pressure cell,bulk fit,3,23,,,,Correct system loss at matched p and T. Record J and pressure.
+K103,K,L1,KC,closed die ramp + holds + release,q_range,K_rate,,,K_hold,bore D height h1,confinement check,1,23,,,,"Full fill and local travel. Record force, blank, die expansion and leakage."
+K104,K,L1,KC,closed die ramp + holds + release,q_range,K_rate,,,K_hold,bore D height h1,confinement check,2,23,,,,"Full fill and local travel. Record force, blank, die expansion and leakage."
+K105,K,L1,KC,closed die ramp + holds + release,q_range,K_rate,,,K_hold,bore D height h1,confinement check,3,23,,,,"Full fill and local travel. Record force, blank, die expansion and leakage."
+K106,K,L1,KC,closed die ramp + holds + release,q_range,K_rate,,,K_hold,bore D height h2,geometry check,1,23,,,,Change height only. Test end and wall sensitivity at matched stress and time.
+K107,K,L1,KC,closed die ramp + holds + release,q_range,K_rate,,,K_hold,bore D height h2,geometry check,2,23,,,,Change height only. Test end and wall sensitivity at matched stress and time.
+K108,K,L1,KC,closed die ramp + holds + release,q_range,K_rate,,,K_hold,bore D height h2,geometry check,3,23,,,,Change height only. Test end and wall sensitivity at matched stress and time.
+V064,V,L1,F,slide + hold + reverse,fixed pressure,,PH,VH,D1,nominal,blind,1,23,service,,,
+V065,V,L1,F,slide + hold + reverse,fixed pressure,,PH,VH,D1,nominal,blind,2,23,service,,,
+V066,V,L1,F,slide + hold + reverse,fixed pressure,,PH,VH,D1,nominal,blind,3,23,service,,,
+V067,V,L1,A,insert + hold + extract,installed,service,,,D1,low interference,blind,1,23,service,,,
+V068,V,L1,A,insert + hold + extract,installed,service,,,D1,low interference,blind,2,23,service,,,
+V069,V,L1,A,insert + hold + extract,installed,service,,,D1,low interference,blind,3,23,service,,,
+V070,V,L1,A,insert + hold + extract,installed,service,,,D1,low interference,blind,4,23,service,,,
+V071,V,L1,A,insert + hold + extract,installed,service,,,D1,low interference,blind,5,23,service,,,
+V072,V,L1,A,insert + hold + extract,installed,service,,,D1,high interference,blind,1,23,service,,,
+V073,V,L1,A,insert + hold + extract,installed,service,,,D1,high interference,blind,2,23,service,,,
+V074,V,L1,A,insert + hold + extract,installed,service,,,D1,high interference,blind,3,23,service,,,
+V075,V,L1,A,insert + hold + extract,installed,service,,,D1,high interference,blind,4,23,service,,,
+V076,V,L1,A,insert + hold + extract,installed,service,,,D1,high interference,blind,5,23,service,,,
+V077,V,L2,A,insert + hold + extract,installed,service,,,D1,nominal,blind,1,23,service,,,
+V078,V,L2,A,insert + hold + extract,installed,service,,,D1,nominal,blind,2,23,service,,,
+V079,V,L2,A,insert + hold + extract,installed,service,,,D1,nominal,blind,3,23,service,,,
+V080,V,L2,A,insert + hold + extract,installed,service,,,D1,nominal,blind,4,23,service,,,
+V081,V,L2,A,insert + hold + extract,installed,service,,,D1,nominal,blind,5,23,service,,,
+V109,V,L2,T,independent unload + reload,new peak sequence,EQ,,,plateau,nominal,blind,1,23,,,,Fresh specimen. Different maximum history. Check relaxed loop and recovery.
+V110,V,L2,T,independent unload + reload,new peak sequence,EQ,,,plateau,nominal,blind,2,23,,,,Fresh specimen. Different maximum history. Check relaxed loop and recovery.
+V111,V,L2,T,independent unload + reload,new peak sequence,EQ,,,plateau,nominal,blind,3,23,,,,Fresh specimen. Different maximum history. Check relaxed loop and recovery.
+V112,V,L2,Q,part compression and release,working stroke,service,,,service,nominal,blind,1,23,service,,,"Record load and matched shape at unloaded, quarter steps and local fold events."
+V113,V,L2,Q,part compression and release,working stroke,service,,,service,nominal,blind,2,23,service,,,"Record load and matched shape at unloaded, quarter steps and local fold events."
+V114,V,L2,Q,part compression and release,working stroke,service,,,service,nominal,blind,3,23,service,,,"Record load and matched shape at unloaded, quarter steps and local fold events."
+V115,V,L2,Q,part compression and release,working stroke,service,,,service,nominal,blind,4,23,service,,,"Record load and matched shape at unloaded, quarter steps and local fold events."
+V116,V,L2,Q,part compression and release,working stroke,service,,,service,nominal,blind,5,23,service,,,"Record load and matched shape at unloaded, quarter steps and local fold events."

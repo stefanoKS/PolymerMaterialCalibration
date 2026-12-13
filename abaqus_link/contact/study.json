@@ -1,0 +1,12 @@
+{
+  "synthetic": true,
+  "reference": "reference.csv",
+  "step": "CLOSE",
+  "base": "RC_BASE",
+  "material": "material.inp",
+  "options": {"perLength": true, "testLength": 1, "modelLength": 1, "factor": 1, "forceTol": 0.02, "shapeTol": 0.005},
+  "variants": [
+    {"name":"Penalty","deck":"model.inp"},
+    {"name":"Direct","deck":"direct.inp"}
+  ]
+}

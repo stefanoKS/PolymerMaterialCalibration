@@ -1,0 +1,6 @@
+** RUBBER CALIB / SYNTHETIC DEMO ONLY
+** MPa, mm, N. Incompressible stress fit. No time or friction terms.
+** Incompressible Abaqus/Standard. Use compatible hybrid solids.
+*MATERIAL, NAME=DEMO_PAD
+*HYPERELASTIC, NEO HOOKE
+5.0000000000e-1, 0.

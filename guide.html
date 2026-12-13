@@ -1,0 +1,1183 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rubber Calib · Experiment and calibration guide</title>
+<script src="ui.js"></script><script defer src="ja.js"></script><script defer src="shell.js"></script>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="interface.css"><link rel="stylesheet" href="guide.css"><link rel="stylesheet" href="weatherstrip.css"><script defer src="force-range.js"></script></head><body>
+<header id="top"></header>
+<main><div class="kicker">13 December 2026 &nbsp; / &nbsp; Autograph 500 N &amp; 5 kN + Abaqus 2024</div>
+<h1>From test specimen to installed part</h1>
+<nav id="chapters"><a href="#tests">01 &nbsp;Test plan</a><a href="#samples">02 &nbsp;Samples &amp; skin</a><a href="#volume">03 &nbsp;Closed compression &amp; volume</a><a href="#math">04 &nbsp;Abaqus &amp; methods</a><a href="#history">05 &nbsp;Mullins &amp; time</a><a href="#metal">06 &nbsp;Metal</a><a href="#link">07 &nbsp;CLD &amp; shape</a><a href="#audit">08 &nbsp;Feature audit</a></nav><article class="chapter" id="tests"><a class="toplink" href="#top">↑ Index</a><div class="kicker">01 / Test plan</div>
+<div class="guideJA" lang="ja" data-raw><h3>試験の目的に合わせて負荷モードを選ぶ</h3>
+<p>ウェザーストリップの CLD は部品全体の反力です。薄肉中空部では壁の曲げ、折れ、自己接触を確認します。滑り方向の力を分離する場合は、独立した接線力測定が必要です。荷重を単位長さ当たりに換算する前に、<a href="#load-range">500 N 機と 5 kN 機の測定範囲</a> を確認してください。</p>
+<p>非発泡 EPDM の初期評価では、単軸引張、自由圧縮、平面引張、せん断で実際に使うひずみ範囲を測ります。複数の負荷経路で同定し、未使用の試験片を検証用に残します。二軸変形、強い拘束、保持や繰り返しがある場合は、対応する試験を追加します。</p>
+<p><a href="pilot_runs.csv">試験一覧 CSV</a> から必要な試験を選び、各治具で使用可能な荷重範囲と変位分解能を確認します。元データを保管し、<a href="prepare.html">データ準備</a> で標点間変位と荷重を公称ひずみ・公称応力に変換します。</p>
+</div><section class="wsBlock" id="weatherstrip">
+<h2>What carries the load in a weatherstrip?</h2>
+<p>For a hollow bulb, first check how the walls bend and fold. The tool applies normal pressure. Friction can also transmit tangential force, even where the surface sticks.</p>
+<figure class="wsDrawing">
+<svg viewBox="0 0 580 210" role="img" aria-label="An open hollow bulb beside the same section under a flat tool. Its walls fold outward. Down arrows show normal loading and a horizontal arrow shows possible friction.">
+ <path class="wsFixture" d="M28 176h214v18H28zM339 176h214v18H339z"/>
+ <path class="wsWall" fill-rule="evenodd" d="M75 176v-10C-4 7 274 7 195 166v10ZM89 159C25 29 245 29 181 159Z"/>
+ <path class="wsFixture" d="M28 14h214v15H28z"/>
+ <path class="wsArrow" style="stroke:var(--muted)" d="M266 113h39m-9-8 9 8-9 8"/>
+ <path class="wsWall" fill-rule="evenodd" d="M386 176v-10C292 124 368 76 402 76h88C524 76 600 124 506 166v10ZM399 159C323 126 371 91 403 91h86C521 91 569 126 493 159Z"/>
+ <path class="wsFixture" d="M339 59h214v16H339z"/>
+ <path class="wsArrow" d="M408 17v34m-6-8 6 8 6-8M446 17v34m-6-8 6 8 6-8M484 17v34m-6-8 6 8 6-8"/>
+ <path class="wsSlip" d="M489 76h56m-8-6 8 6-8 6"/>
+ <path class="wsGhost" d="M386 166C307 7 585 7 506 166"/>
+</svg>
+<figcaption><span>Free section</span><span>Under compression</span></figcaption>
+<div class="wsLegend"><span>Normal load</span><span>Possible friction</span><span>Wall bending</span></div>
+<small>Illustration only. The dashed line marks the original section. Friction direction depends on relative motion.</small>
+</figure>
+<p><strong>Check both sides of a bend.</strong> The outside tends to stretch and the inside tends to shorten. A solid pad or sponge wall can also compress directly. The hollow space and the cells in sponge rubber are different sources of compliance.</p>
+<p><strong>Measure force and shape together.</strong> Track the crest and both sidewalls from first contact through the installed gap. Record the real mounting, vent condition and closing path. CLD alone cannot identify the internal stress state.</p>
+<p>In Abaqus, compare RF along the closing axis with the test. Check CPRESS for normal pressure, CSHEAR for interface shear and CSLIP for slip. Examine S and LE through the wall in local directions.</p>
+<p class="wsLinks"><a href="correlate.html">CLD &amp; shape</a> · <a href="#link">Abaqus workflow</a> · <a href="https://patents.google.com/patent/JP2005178717A/ja">Example of a folding wall ↗</a></p>
+</section>
+<section class="wsBlock" id="load-range">
+<h2>Which Autograph covers the test?</h2>
+<p>Use total force for a complete part. For a uniform extrusion, multiply force per length by the loaded length. Check that the force scales with length before using this estimate.</p>
+<div id="forcePlanner">
+<div class="rangeHead"><strong>Expected test range</strong><button type="button" class="link" id="forceDemo">Load example</button></div>
+<div class="rangeInput">
+<label>Input units<select id="forceUnit"><option value="line">N/mm</option><option value="total">N</option></select></label>
+<label>Loaded length · mm<input type="number" id="lengthWS" min="0" step="any" value="100"></label>
+<label><span id="minCaption">Lowest point · N/mm</span><input type="number" id="lowWS" min="0" step="any" value="0.02"></label>
+<label><span id="peakCaption">Upper estimate · N/mm</span><input type="number" id="highWS" min="0" step="any" value="0.30"></label>
+<label>Additional load · N<input type="number" id="extraWS" min="0" step="any" placeholder="To assess"></label>
+</div>
+<p class="rangeHelp">Use the smallest nonzero force you need to resolve. Include preload, fixture weight carried by the cell, uncertainty and overshoot in the additional load. Enter zero only if already included.</p>
+<div id="forceSummary" role="status"><span id="forceType">Illustrative inputs</span><strong id="forceNumbers"></strong></div>
+<p class="rangeHelp">Enter the verified lower limit for the loading direction and the lowest applicable upper limit across the calibrated range, fixture, cell and frame. All limits are in N.</p>
+<div id="forceRows">
+<div class="rangeLine" data-nominal="500"><b>500 N</b><label>Lower limit<input id="min500" type="number" min="0" step="any" placeholder="N"></label><label>Upper limit<input id="max500" type="number" min="0" step="any" max="500" placeholder="≤ 500 N"></label><output></output></div>
+<div class="rangeLine" data-nominal="5000"><b>5 kN</b><label>Lower limit<input id="min5000" type="number" min="0" step="any" placeholder="N"></label><label>Upper limit<input id="max5000" type="number" min="0" step="any" max="5000" placeholder="≤ 5000 N"></label><output></output></div>
+</div>
+<p class="rangeHelp">This checks the entered force interval only. Verify accuracy, noise, stroke, speed and equipment ratings before testing. If neither setup resolves the low end, evaluate a compatible lower-capacity cell.</p>
+</div>
+</section>
+<div id="rc-fixtures">
+<style>
+#rc-fixtures{--edge:var(--diagram-edge);--side:var(--diagram-metal);--part:var(--diagram-rubber);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(var(--font-size-base)*1.1)}
+#rc-fixtures figure{margin:0;min-width:0;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:14px 10px}
+#rc-fixtures svg{display:block;width:100%;max-width:244px;margin:auto;stroke-linecap:round;stroke-linejoin:round;stroke:var(--edge);stroke-width:1.6;fill:var(--side)}
+#rc-fixtures svg *{vector-effect:non-scaling-stroke}
+#rc-fixtures .rubber{fill:var(--part);stroke:var(--diagram-outline);stroke-width:2}
+#rc-fixtures .bond{stroke:var(--diagram-outline);stroke-width:2.4;fill:none}
+#rc-fixtures .move{fill:none;stroke:var(--diagram-arrow);stroke-width:2.2}
+#rc-fixtures .sensor{fill:var(--paper);stroke:var(--diagram-edge)}
+#rc-fixtures figcaption{font-weight:600;color:var(--ink);text-align:center;margin-top:calc(var(--font-size-base)*.5)}
+#rc-fixtures figcaption span{display:block;font-size:13px;font-weight:400;margin-top:calc(var(--font-size-base)*.25);color:var(--muted-foreground)}
+@media(max-width:570px){#rc-fixtures{grid-template-columns:1fr}#rc-fixtures figure{display:grid;grid-template-columns:44% 1fr;align-items:center;gap:16px}#rc-fixtures figcaption{text-align:left;margin-top:0}}
+</style>
+<figure>
+<svg viewBox="0 0 214 164" role="img" aria-label="Uniaxial tension. A dumbbell held in aligned grips with gauge marks and a camera looking at the central section.">
+<path d="M74 26H136V48H74ZM74 116H136V138H74Z"/>
+<path class="rubber" d="M83 40h44v16q-13 3-13 13v26q0 10 13 13v16H83v-16q13-3 13-13V69q0-10-13-13Z"/>
+<path class="bond" d="M96 70h18M96 94h18"/>
+<path class="move" d="M105 22V4l-5 6m5-6 5 6M105 142v18l-5-6m5 6 5-6M76 70v24m-4-19 4-5 4 5M72 89l4 5 4-5"/>
+<path class="sensor" d="M161 69h28v26h-28zM161 76l-9-5v22l9-5z"/>
+<path fill="none" stroke-dasharray="3 3" d="M151 76l-34-9M151 88l-34 9"/>
+</svg><figcaption>Uniaxial tension<span class="text-small">Gauge stretch and narrowing</span></figcaption>
+</figure>
+<figure>
+<svg viewBox="0 0 214 164" role="img" aria-label="Free compression. A cylinder bulges between two platens. Gap probes on both sides measure local closure.">
+<path d="M92 31h30v10H92zM64 41h86v9H64zM32 50h150v14H32zM32 116h150v14H32zM64 130h86v9H64zM92 139h30v12H92z"/>
+<path d="M69 64Q58 90 69 116H145Q156 90 145 64Z" class="rubber"/>
+<path d="M69 64V116M145 64V116" fill="none" stroke-dasharray="3 4"/>
+<path d="M38 64h10v10H38zM38 90h10v26H38zM166 64h10v10H166zM166 90h10v26H166z" class="sensor"/>
+<path d="M43 74v16M171 74v16M35 100h16M163 100h16" fill="none"/>
+<path d="M107 5v20m-5-6 5 6 5-6M23 68v44m-4-39 4-5 4 5M19 107l4 5 4-5" class="move"/>
+</svg><figcaption>Free compression<span class="text-small">Platen gap and bulging</span></figcaption>
+</figure>
+<figure>
+<svg viewBox="0 0 214 164" role="img" aria-label="Closed compression. A piston moves down on a solid cylinder fully filling a rigid cavity. A probe measures local travel.">
+<path d="M43 47H67V124H147V47H171V143H43Z"/>
+<path class="rubber" d="M67 75H147V124H67Z"/>
+<path d="M67 75V47H88V29H126V47H147V75Z"/>
+<path class="move" d="M107 4v19m-5-6 5 6 5-6M29 99h26m-5-5 5 5-5 5M185 99h-26m5-5-5 5 5 5"/>
+<path class="sensor" d="M146 20h15v17h-15zM146 23h-20v5h20z"/>
+<path d="M154 37v10" fill="none"/>
+</svg><figcaption>Closed die · KC<span class="text-small">Axial force and piston travel</span></figcaption>
+</figure>
+<figure>
+<svg viewBox="0 0 214 164" role="img" aria-label="Hydrostatic test. Pressure medium surrounds the specimen and loads all faces. A pressure sensor measures the fluid pressure.">
+<path d="M40 24H164V44H179V57H164V144H40Z"/>
+<rect class="sensor" x="54" y="38" width="96" height="92" rx="6"/>
+<circle class="sensor" cx="188" cy="50" r="15"/><path class="move" d="M188 50l6-7"/>
+<rect class="rubber" x="81" y="66" width="42" height="36" rx="3"/>
+<path class="move" d="M102 44v17m-4-5 4 5 4-5M102 124v-17m-4 5 4-5 4 5M59 84h17m-5-4 5 4-5 4M145 84h-17m5-4-5 4 5 4"/>
+</svg><figcaption>Hydrostatic · KH<span class="text-small">Pressure and corrected volume</span></figcaption>
+</figure>
+<figure>
+<svg viewBox="0 0 214 164" role="img" aria-label="Simple shear. The center plate moves up while matched bonded blocks shear between it and two stationary outer plates.">
+<path d="M98 28h18v99H98zM43 52h16v89H43zM155 52h16v89h-16zM28 141h158v12H28z"/>
+<path d="M59 73 98 50V105L59 128ZM116 50 155 73V128L116 105Z" class="rubber"/>
+<path d="M59 73v55M98 50v55M116 50v55M155 73v55" class="bond"/>
+<path d="M59 73H98M59 128H98M116 73H155M116 128H155" fill="none" stroke-dasharray="3 4"/>
+<path d="M107 23V4m-5 6 5-6 5 6M74 84l10-6M130 77l10 6" class="move"/>
+<circle cx="51" cy="65" r="3" class="sensor"/><circle cx="163" cy="65" r="3" class="sensor"/>
+</svg><figcaption>Bonded simple shear<span class="text-small">Plate shift and shear force</span></figcaption>
+</figure>
+<figure>
+<svg viewBox="0 0 214 164" role="img" aria-label="Friction test. A central strip slides upward between rubber pads. Independent side sensors record the two normal forces.">
+<path d="M101 31h12v120h-12zM91 29h32v19H91zM101 29v19M113 29v19"/>
+<path d="M80 70h21v52H80zM113 70h21v52h-21z" class="rubber"/>
+<path d="M68 62h12v68H68zM134 62h12v68h-12zM53 91H68v10H53zM146 91h15v10h-15z"/>
+<path d="M31 84h22v24H31zM161 84h22v24h-22z" class="sensor"/>
+<path d="M34 97l4-5 4 9 4-9 4 5M164 97l4-5 4 9 4-9 4 5" fill="none"/>
+<path d="M107 24V5m-5 6 5-6 5 6M5 96H25m-6-5 6 5-6 5M209 96H189m6-5-6 5 6 5M107 76V61m-4 5 4-5 4 5" class="move"/>
+</svg><figcaption>Sliding friction<span class="text-small">Strip pull and both normal loads</span></figcaption>
+</figure>
+</div>
+
+<button type="button" class="guideJA outline" lang="ja" aria-controls="original-tests" aria-expanded="false" data-raw>英語の全文を表示</button>
+<div class="guideText" id="original-tests" lang="en"><h1>Test design for the 500 N and 5 kN Autographs</h1>
+<p><strong>Build a modular lab.</strong> Keep one measurement system, one data format and one validation procedure. Change the specimen, constitutive law and contact surfaces with the application. Force is a response of the whole assembly. It cannot be assigned to a rubber compound in isolation.</p>
+<p><strong>Scope of the pilot.</strong> The <a href="pilot_runs.csv">run list</a> covers a dense-EPDM design for one reference condition. It includes independent simple shear and volume tests plus a blind comparison of the compression load–deflection curve (CLD) and deformed shape. Accuracy must still be demonstrated on fresh parts.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>First measurement</th>
+<th>What must agree before using it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>How does the wall stretch?</td>
+<td>Uniaxial tension T, planar tension P and equal biaxial B</td>
+<td>Nominal stresses and lateral stretches over the actual working range. Check free compression C and simple shear S independently.</td>
+</tr>
+<tr>
+<td>Does rubber lose volume when trapped?</td>
+<td>Hydrostatic pressure and volume KH, then rigid closed-die compression KC</td>
+<td>Corrected pressure versus J, die force at two specimen heights and actual groove response. See <a href="#volume">volume protocol</a>.</td>
+</tr>
+<tr>
+<td>Will a lip buckle, roll or collapse?</td>
+<td>Whole-profile Q with measured wall, cavity vent state and tracked points</td>
+<td>The same fold, its onset, contact sequence, CLD and shape, including an unseen lot.</td>
+</tr>
+<tr>
+<td>Will the installed force decay?</td>
+<td>SR shear ramps, R compression holds, relaxed loading and unloading at several maxima</td>
+<td>Predict another rate and dwell. Check force after the hold and free recovery separately.</td>
+</tr>
+<tr>
+<td>Will assembly and pull-out match?</td>
+<td>Friction F plus assembly A using untouched surface pairs</td>
+<td>Breakaway, sliding, seating and release at the tested speed, squeeze, angle, lubricant and dwell.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Start small.</strong> For initial fixture trials use A001–A009, A025–A029 and M082–M084. These 17 histories cover uniaxial, planar, free compression, part CLD and simple shear. Add K100–K108 early if a cavity fills, the compound is trapped or bulk sensitivity is unknown. Include B040–B042 before relying on multiaxial predictions. Add the time, interface and blind routes below before claiming retention accuracy. Low confinement can justify deferring the pressure cell only after a documented sensitivity check.</p>
+<h2>First decisions</h2>
+<p>For a first in-house trial, select <strong>one high-volume production compound and its actual mating part</strong>. Prefer a geometry with known tolerances, a measurable squeeze, a reproducible stop and a visible release event. If production material is unavailable, use a traceable dense black EPDM plaque of one midrange hardness, for example 60 Shore A, to commission the fixtures. Keep its data separate from production.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Material or construction</th>
+<th>Priority experiments</th>
+<th>Model route and checks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dense vulcanized EPDM and solid rubber</td>
+<td>Uniaxial, planar, equibiaxial, free compression, shear, volume, rate and hold, friction</td>
+<td>Start with native hyperelasticity. Test unloading, recoverability, strain dependence of relaxation and bulk sensitivity.</td>
+</tr>
+<tr>
+<td>Hollow dense profile</td>
+<td>Same wall material tests plus compression of the complete profile at installed length and orientation</td>
+<td>Model the cavity, wall gauge, folds, venting, self-contact and support. A void inside a dense section does not turn the wall material into foam.</td>
+</tr>
+<tr>
+<td>Cellular EPDM, sponge or coextrusion</td>
+<td>Measure density, skin and orientation. Prioritize through-thickness compression with lateral strains, recovery, rate, shear and tension where viable. Test skin and core together and separately if possible.</td>
+<td><a href="https://docs.software.vt.edu/abaqusv2026/English/SIMACAEMATRefMap/simamat-c-hyperfoam.htm">Hyperfoam</a> for recoverable foam. Check cell collapse, densification, set and venting. Model each coextruded zone and interface.</td>
+</tr>
+<tr>
+<td>TPE, TPV, TPU</td>
+<td>Cyclic tension and compression to increasing maxima, relaxation, unload and delayed recovery at operating temperatures</td>
+<td>Test whether the deformation is recoverable. Consider viscoelasticity, permanent set or nonlinear rheology.</td>
+</tr>
+<tr>
+<td>Rigid or yielding plastics and clips</td>
+<td><a href="https://www.iso.org/standard/527-2">ISO 527-2</a> tensile, <a href="https://www.iso.org/standard/31261.html">ISO 604</a> compression, load reversal, rate, creep, shear and bending of the actual clip</td>
+<td>Measure transverse strain, yielding, moisture and process direction. Use true stress and plastic strain for appropriate plasticity laws up to uniform deformation. Use inverse identification after necking. Check pressure sensitivity, anisotropy and damage.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The dense-rubber fit, cyclic and time fits, initial bulk estimate and <a href="#metal">metal route</a> each have separate limits. The reaction-force comparison works for all these part types. Calibrate each formulation, cure and important orientation separately.</p>
+<h2>Weatherstrip compression and shear</h2>
+<p>For a thin hollow bulb under a flat, normally moving platen, start with wall bending, rotation and possible folding. The measured CLD is a structural reaction. Dividing by the loaded extrusion length gives N/mm, a line load. Local contact pressure and material stresses have units of N/mm² (MPa). Do not use the profile CLD as a uniaxial material stress curve.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>What to inspect</th>
+<th>Mechanism to test</th>
+<th>What would help distinguish it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Crown, shoulders and roots of a hollow bulb</td>
+<td>Normal pressure bends the walls. A bending contribution stretches the outer fibers and shortens the inner fibers. Membrane strain can shift both values.</td>
+<td>Track curvature, fold onset, seating and wall-to-wall contact. Compare strains on opposite faces in a local wall direction. <a href="https://patents.google.com/patent/JP2005178717A/ja">A documented folding design</a> illustrates one geometry. <a href="https://eng.libretexts.org/Bookshelves/Mechanical_Engineering/Mechanics_of_Materials_%28Roylance%29/04%3A_Bending/4.02%3A_Stresses_in_Beams">Bending mechanics</a> explains the strain gradient.</td>
+</tr>
+<tr>
+<td>Angled or wiping lip</td>
+<td>Bending at the root, stretching, local shear and stick or slip at the tip</td>
+<td>Measure normal and tangential reactions separately where possible. Track tip travel and rotation under the installed approach path.</td>
+</tr>
+<tr>
+<td>Solid pad, trapped foot or bottomed bulb</td>
+<td>Direct compression, lateral bulging and possible confinement</td>
+<td>Compare free compression to the installed restraint. Check volume sensitivity for a filled groove. A collapsing cavity does not establish the bulk modulus of the rubber.</td>
+</tr>
+<tr>
+<td>Sponge wall, skin or dense coextruded base</td>
+<td>Cell compression, wall flexure, local contact and recovery</td>
+<td>Measure each region, density, compression with lateral strain, tension where feasible and recovery. Preserve the working surface. Evaluate a <a href="https://docs.software.vt.edu/abaqusv2026/English/SIMACAEMATRefMap/simamat-c-hyperfoam.htm">compressible foam model</a> separately from the dense rubber fit.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>First comparison for a weatherstrip.</strong> Use the actual cross section in its production carrier with the mating contour and installed gap. Record the free and mounted shapes, contact zero, vent pitch, cut-end condition, surface, speed and temperature. Track the crest, both shoulders, roots and any lip tip at matched closures. Synchronize the gauge gap, reaction and camera. Compare first load, unloading, dwell and a repeated cycle separately. Use the specified application speed alongside a slow reference with matched prehistory. <a href="https://saemobilus.sae.org/papers/modelling-dissipative-effect-seal-air-hole-spacing-size-door-closing-effort-971901">Seal venting research</a> describes why an open-ended cut coupon can behave differently from a complete door seal during fast closure.</p>
+<p><strong>Separate the effects.</strong> Compare the installed surface condition with a controlled low-friction reference using matched sections and the same closure path. Repeat at the real approach angle if it differs from the normal stroke. The difference in CLD includes changes in shape and contact area. It cannot be read as a shear force. A one-axis Autograph cannot separate both reaction components. Use independently calibrated orthogonal sensing for tangential force, or a separate interface test. Measure bonded simple shear for the material response as an independent check. Neither bonded shear nor planar tension alone reproduces a whole weatherstrip.</p>
+<p>See the <a href="guide.html#weatherstrip">weatherstrip example and range check</a>, <a href="#link">test versus simulation checks</a> and <a href="https://www.sciencedirect.com/science/article/pii/S0168874X97819610">study of CLD, shape and contact pressure</a>.</p>
+<h2>Choose the Autograph and instruments</h2>
+<p>There are two Autographs with reported nominal capacities of <strong>500 N and 5 kN</strong>. For each, record the model, frame and load cell serial numbers, certificate and force interval for the actual loading direction, adapters, fixture ratings, stroke, speeds under load, acquisition rate, channels and software. Check drift and repeatability with the mounted tooling. The lower usable force depends on absolute uncertainty, resolution, noise and the error budget for the smallest feature of interest. <a href="https://www.shimadzu.com/an/products/materials-testing/uni-ttm/autograph-ags-v-series/spec.html">Shimadzu’s AGS-V specifications</a> illustrate model-specific ranges. For example only, a certified lower limit of 1/500 of nominal would be 1 N on a 500 N cell and 10 N on a 5 kN cell. Neither value is assumed for these machines.</p>
+<ol>
+<li><strong>Force.</strong> Start by evaluating the 500 N setup for low-force profile CLD, small tensile coupons, relaxation tails, friction and pull-out. Use the 5 kN setup when the projected upper demand leaves insufficient room on the 500 N setup or the tooling requires the larger frame. Verify that it can resolve the low end too. If neither meets the uncertainty budget, evaluate a compatible lower-capacity cell for the low-force test. Do not put that cell through a higher-force part of the history. Validate each friction rig channel separately.</li>
+<li><strong>Local displacement.</strong> Start with a fixed, calibrated camera, appropriate optics, diffuse lighting, a scale in the specimen plane and optical marks. Use a video extensometer or digital image correlation (DIC) for full-field qualification. Use opposed local gap probes on the platens to detect tilt. Keep marks away from sliding surfaces.</li>
+<li><strong>Mounting.</strong> Build a centered common base with locating features, interchangeable lower nests and a concentric upper connection. Match the actual OEM adapters and load ratings. Keep guided parts from bypassing the force sensor. Measure guide drag with a blank stroke. Avoid transmitting off-axis loads into the cell.</li>
+<li><strong>Limits.</strong> Set force and travel limits for the lowest rated component. Qualify stops, clearance, guarding, stored-energy release and interlocks with the responsible machine engineer using the installed manual. <a href="https://www.shimadzu.com/an/sites/shimadzu.com.an/files/pim/pim_document_file/brochures/25364/c224-e128.pdf#page=14">Shimadzu's AGS-V brochure</a> illustrates model-specific protections. The concepts below are not load-rated drawings.</li>
+<li><strong>Expansion.</strong> First qualify both force ranges and add optical measurement, compression, planar and part fixtures. Next add independent normal-load friction sensing and a chamber. Add synchronized radial biaxial loading, a confined-volume instrument, DMA or faster actuator only when the required pressure, temperature or time scales justify them.</li>
+</ol>
+<h3>Estimate forces before choosing a cell</h3>
+<p>Use the <a href="guide.html#load-range">force range calculator</a>. For a uniform profile, multiply both the lowest meaningful line load and the upper estimate by the loaded length. Verify scaling on two lengths before extrapolating. Add a documented allowance for loads on the sensor from the fixture, preload, variation and transient overshoot without counting them twice. Taring the display does not remove a physical load. Stay below the lowest applicable limit of frame, fixture, cell and calibrated range. Check the peak through the entire travel including seating, bottoming and breakaway. If the upper demand is unknown, establish a conservative bound before using a smaller cell.</p>
+<p><strong>Example only.</strong> For 100 mm of profile at 0.02–0.30 N/mm the target is 2–30 N before extra loads. Check the 500 N setup first. For a required feature below its verified low end, assess a smaller cell. Compare a repeatable reference load in the overlapping calibrated range of the two setups before combining results. Record which machine and cell produced each trace.</p>
+<p>For a homogeneous coupon, nominal stress in MPa times original area in mm² gives N. The values below are arithmetic examples at <strong>assumed</strong> stresses. Start from supplier limits or pilot data for actual hardware selection. Confinement can raise loads sharply.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Trial geometry</th>
+<th>Assumed response</th>
+<th>Estimated axial force</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4 mm × 2 mm narrow gauge</td>
+<td>3 MPa</td>
+<td>24 N</td>
+</tr>
+<tr>
+<td>100 mm × 1.5 mm planar web</td>
+<td>3 MPa</td>
+<td>450 N</td>
+</tr>
+<tr>
+<td>Ø29 mm cylinder</td>
+<td>5 MPa apparent stress</td>
+<td>3,303 N</td>
+</tr>
+<tr>
+<td>Same cylinder</td>
+<td>8 MPa apparent stress</td>
+<td>5,284 N, above the machine range</td>
+</tr>
+<tr>
+<td>10 mm × 10 mm pad per face</td>
+<td>1 MPa contact pressure</td>
+<td>100 N normal per face, separate from the axial friction force</td>
+</tr>
+</tbody>
+</table></div>
+<p>For the 450 N example, evaluate the 5 kN setup first. Only 50 N separates the estimate from the 500 N nominal ceiling. To reduce compression load for a nonstandard coupon, scale diameter and height together to preserve shape factor and verify that the material microstructure and surface effects still scale. Record the geometry change. Do not downscale a real part to declare its full-size force.</p>
+<h2>Specimens and conditioning</h2>
+<ul>
+<li>Ask the supplier to make traceable plaques and molded compression cylinders with production formulation, filler dispersion, cure, post-cure and age. Retain witness parts. For extrusions, compare longitudinal and transverse samples. Keep the as-made skin for friction.</li>
+<li>Plan stock from the <a href="pilot_runs.csv">run list</a>, actual cutter outlines, grip lands, orientation and clamping margins. A double-shear history consumes two matched blocks. Allow extra stock for fixture qualification and rejected coupons. Record which tests share a sheet or extrusion run.</li>
+<li>Follow <a href="https://www.iso.org/standard/70323.html">ISO 23529</a> for preparation and conditioning. Proposed baseline is 23 °C, after thermal equilibrium, with humidity and elapsed time since cure logged. Control moisture for hygroscopic polymers. Repeat critical cases at measured cold and hot service temperatures and after relevant fluid or ageing exposure.</li>
+<li>Log compound, lot, batch, cavity, process, orientation, mass, density, hardness, surface, lubricant dose, initial dimensions at multiple locations and storage history. Compare witness-part and plaque responses. A hardness match alone does not establish equivalence.</li>
+<li>Use at least three independent coupons per proposed pilot condition. Use five new assemblies per part condition. Reserve a separate production lot for transfer checks. These counts estimate variability. Determine qualification sample size from the spread and the required decision margin.</li>
+</ul>
+<h2>Interchangeable jigs</h2>
+<h3>T · Uniaxial tension</h3>
+<p>Use <a href="https://www.iso.org/standard/86892.html">ISO 37</a> or <a href="https://store.astm.org/standards/d412">ASTM D412</a> as a starting point. Cut a clean dumbbell with a long uniform gauge, center it in self-tightening or pneumatic parallel grips and measure extension between optical marks. <a href="https://www.shimadzu.com/an/industries/engineering-materials/rubber/rubber-dumb/index.html">Shimadzu describes suitable rubber grips</a>. Verify the central strain field and free transverse contraction. Exclude jaw slip, shoulder failure and edge cuts. Preserve the first loading and subsequent loops.</p>
+<ol>
+<li><strong>Prepare.</strong> Retain native faces, record extrusion direction and use the complete geometry of one selected die. Measure width w₀ and thickness t₀ at multiple gauge locations without appreciable indentation. Use the original area prescribed by the method. For an irregular witness cut, measure the actual area. Use three independent coupons along the extrusion and repeat the T block transversely where possible. A molded plaque alone cannot verify extrusion anisotropy.</li>
+<li><strong>Measure.</strong> Record synchronized time, force, local gauge length L, local width and thickness at the same gauge location. Use a second orthogonal view or independent thickness gauge when estimating J. One camera viewing the broad face cannot determine thickness. Keep displacement, force and strain zeros traceable to the same reference state.</li>
+<li><strong>Reduce.</strong> Use nominal strain e = L/L₀ − 1 and nominal stress P = F/A₀ for the rubber fitter. For a homogeneous region with negligible shear, J = (L/L₀)(w/w₀)(t/t₀). Use <a href="templates/volume_lateral.csv">the three-strain template</a> and the <a href="volume.html">Volume page</a>. An assumed transverse contraction would force the answer. Use measured J to check the assumption. Uniform uniaxial true stress is P(1+e)/J.</li>
+<li><strong>Separate histories.</strong> A001–A003 give the baseline. B043–B048 bound tensile rates. B049–B051 carry three increasing maxima with relaxed unloads. M091–M093 measure the stepped virgin equilibrium envelope. V109–V111 reserve a different peak sequence on lot L2. Use fresh specimens per ID. A separate destructive strength run is useful for a failure envelope. Exclude torn, necked or damaged gauge data from the recoverable fit.</li>
+</ol>
+<h3>P · Planar tension, also called pure shear</h3>
+<p>Make two rigid full-width clamping bars with replaceable faces, rounded exits and distributed clamping. A starting web is 100 mm wide, 10 mm clear height and 1–2 mm thick. Add grip lands outside the web. The <a href="https://www.axelproducts.com/hyperelastic/">width to height ratio of at least 10</a> limits lateral contraction at midspan. Verify transverse stretch near one and uniform axial stretch in the central window. Check bowing, slip and edge tears. Use width × thickness as the original area. Enter this as <strong>planar</strong>.</p>
+<h3>B · Equal biaxial extension</h3>
+<p>Use a purpose-built symmetric radial membrane rig with many grips and equalized radial motion, or an independent two-axis tester. A single crosshead can drive an equalizing mechanism, but its force includes mechanism losses. Qualify the force transformation with independent sensing and verify equal orthogonal stretches, low shear and a uniform central field by DIC. Report <strong>per-direction nominal stress</strong> using the validated rig reduction. Never divide total crosshead force by one ligament area.</p>
+<p>For incompressible isotropic rubber in homogeneous unconfined compression, axial stretch is 1 − squeeze. The corresponding equal biaxial extension per axis is <strong>1/√(1 − squeeze) − 1</strong>. Thus 20%, 30% and 40% squeeze correspond to about 11.8%, 19.5% and 29.1% extension per axis. This relates strain states. Do not copy the stresses or count both as independent information. <a href="https://docs.software.vt.edu/abaqusv2026/English/SIMACAEMATRefMap/simamat-c-hyperelastic.htm">Abaqus deformation modes</a> and <a href="https://www.axelproducts.com/hyperelastic/">Axel's biaxial discussion</a> give the basis. Local lip stretch can exceed that simple estimate.</p>
+<h3>C · Free uniaxial compression and installed squeeze</h3>
+<p>Use flat parallel polished platens, a centered molded cylinder, measured gap and side-view imaging. Ø29 × 12.5 mm is a useful <strong>trial</strong> geometry for solid rubber if loads permit. Follow the selected <a href="https://www.iso.org/standard/72784.html">ISO 7743</a> geometry and boundary conditions for a standards run. Method A uses lubricated interfaces on test piece A and B uses bonded interfaces. <a href="https://store.astm.org/standards/d575">ASTM D575</a> is another compression reference. Separate standards runs from custom FE characterization.</p>
+<p>Use a compatible low-friction layer only for the free test. Confirm edge expansion, tilt and barreling. Compare with a second geometry or interface. If friction is material to the result, simulate the platens and compare force and profile, keeping the curve out of homogeneous calibration. Test the actual groove or constrained section separately. Record free side clearance and void fill.</p>
+<h3>S · Bonded simple shear</h3>
+<p>Clamp two matched blocks symmetrically between a central sliding plate and two outer plates. Use bonded faces, a centered tangential load, and local measurement of plate slip. For two equally loaded identical layers use γ = relative shift / layer thickness and τ = total tangential force / (2 × one bonded area). Inspect peel, debonding, bending and nonuniform edges. Use a fixture FE model when uniform shear is doubtful. <a href="https://www.iso.org/cms/live/live/en/sites/isoorg/contents/data/standard/08/41/84135.html?browse=tc">ISO 1827</a> describes a distinct quadruple-shear method. Simple shear traction belongs in <strong>shear</strong>, never in an Abaqus planar test table.</p>
+<h3>K · Closed compression and volume change</h3>
+<p>Use KH to measure the material response under hydrostatic pressure and KC to check a closely fitting laterally restrained cylinder at two initial heights. Use Q for an actual groove with its real fill, clearance, surface and void conditions. Each answers a different question. The <a href="#volume">closed compression protocol</a> covers pressure and force budgeting, corrected local travel, J, bulk stiffness, uncertainty and Abaqus input. Preserve the raw channels and use <a href="volume.html">the Volume page</a> for reduction.</p>
+<h3>R · Relaxation, cycling and residual set</h3>
+<p>For retention, hold <strong>local gap</strong> constant and record force through the full ramp, dwell, release and recovery. Use a stiff instrumented compression fixture and monitor thermal drift. For long holds, use separate instrumented fixed-gap stations to free the frame. <a href="https://www.iso.org/cms/live/live/en/sites/isoorg/contents/data/standard/08/64/86478.html?browse=tc">ISO 3384-1</a> addresses compression stress relaxation. <a href="https://www.iso.org/cms/live/live/en/sites/isoorg/contents/data/standard/07/49/74943.html?browse=ics">ISO 815-1</a> measures residual deformation after release. Neither alone gives pull-out force.</p>
+<p>Record the virgin pass, five repeated loops to one selected maximum, the final unloaded dimension and recovery versus time. Compare the last two peaks and loop areas. A proposed stabilization criterion is &lt;2% change in both for two successive comparisons. Extend if drifting, reporting cycle index. Use new specimens for each virgin maximum, rate and dwell. Use a separate ascending-amplitude history to identify softening. Preserve unloading even though the initial fitter uses a single branch.</p>
+<h3>F · Friction with controlled normal force</h3>
+<p>For a vertical Autograph, pull a flat strip of the actual counterface between two opposed replaceable rubber pads. A lower frame carries both pad holders. Apply and measure normal forces independently of axial travel. Instrument lateral force or use a verified equal-force arrangement. Keep the strip vertical, center the tensile load path and avoid guides rubbing on the strip. Use a long enough track for steady sliding and a local marker for onset of actual slip.</p>
+<ul>
+<li>Retain coating, texture direction, roughness, lubricant chemistry, application mass per area, assembly delay and contamination. If a flat coupon cannot reproduce curvature or film behavior, add a representative pin, ring or groove test.</li>
+<li>At a defined normal preload, wait the specified dwell, slide at the target speed, stop for the installed dwell and reverse. Log both normal forces, axial force, local slip, temperature and time. Use fresh tracks or record conditioning and wear. Measure blank drag in both directions.</li>
+<li>For the two sliding faces, <strong>μ = |axial force − signed blank drag| / (N₁ + N₂)</strong> at corresponding times. The nominal pressure per face is Nᵢ/Aᵢ. If a single series sensor measures the same clamping force N acting on each face, the denominator is 2N. For one face use N. Do not double a summed measurement.</li>
+<li>Separate the first breakaway peak at verified slip, steady sliding median over a declared interval and reverse breakaway after dwell. Record any stick-slip. Only transfer trends over the measured pressure, speed, temperature and surface range. Evaluate pressure-controlled data alongside a fixed-gap hold in which normal force can relax.</li>
+<li><a href="https://committee.iso.org/standard/41458.html?browse=tc">ISO 15113</a> is the method reference. A <a href="https://pp.bme.hu/me/article/download/1287/691#page=1">lubricated EPDM study</a> investigated load and speed. A <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11123291/">separate O-ring study</a> illustrates why dwell merits testing. Its compounds were not EPDM. No published friction value should be transferred to this interface without testing.</li>
+</ul>
+<h3>A · Actual assembly</h3>
+<p>Use a bolted datum base and replaceable inserts for the actual hole, boss, groove or flange. Reproduce thickness, chamfer, edge radius, burr direction, roughness, backing compliance, alignment and the installation tool. Use guided axial motion only where the real process does. Measure fixture-to-fixture motion beside the part. Keep the grip away from flexible lips and support a harness as installed. Add a view port or synchronized camera where practical.</p>
+<ol>
+<li>Measure actual dimensions, squeeze, interference and alignment for each specimen. Use a fresh specimen for a stand-alone compression test.</li>
+<li>Establish contact zero with a documented low threshold above noise. Run one blank for drag and one stiff reference for compliance. Log axial load and local displacement continuously through the approach and seating motion.</li>
+<li>Seat at measured production speed. Reproduce tool removal, mechanical stop, float or latched position during the hold. Holding a pusher in place can change retention. Record the assembled geometry, reaction decay where observable, temperature and true dwell.</li>
+<li>Pull from the service attachment, at the specified angle and removal speed. Separate first motion, peak release, sustained drag and final release. Record rolling, snap-through, tearing or permanent set. If retention means resisting a sustained service load, add a load-controlled creep or time-to-slip test. An extraction peak answers a different question.</li>
+</ol>
+<h2>Pilot schedule and data quality</h2>
+<p>The <a href="pilot_runs.csv">editable run list</a> is a dense EPDM example for <strong>one surface state at one temperature</strong>. Rows are independent tests. Duplicate and relabel by surface state, orientation, material and temperature as required. Entries such as P0 and V0 are levels to resolve before execution. The file is a planning sheet, never machine commands.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Experiments and independent runs</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A · Commission</td>
+<td>T 3 + P 3 + C 3 + R 9 + F 6 + assembled compression 5 + insertion/hold/removal 10 = <strong>39</strong></td>
+<td>T and P for initial comparison, C for checking. R at three squeeze levels. F and complete assemblies at two dwells.</td>
+</tr>
+<tr>
+<td>B · Extend</td>
+<td>Biaxial 3 + two more tensile rates 6 + stepped cycles 3 + four friction conditions 12 = <strong>24</strong></td>
+<td>Add compression-equivalent deformation and identify rate, amplitude, pressure and speed effects.</td>
+</tr>
+<tr>
+<td>M · Material</td>
+<td>Simple shear 3 + shear relaxation 6 + relaxed uniaxial, planar and equal biaxial 9 = <strong>18</strong></td>
+<td>Independent shear path, relaxation and equilibrium backbone.</td>
+</tr>
+<tr>
+<td>K · Volume</td>
+<td>Hydrostatic KH 3 + closed die KC at two heights 6 = <strong>9</strong></td>
+<td>Identify bulk response and check confinement, especially for filled grooves.</td>
+</tr>
+<tr>
+<td>V · Blind</td>
+<td>One new friction combination 3 + low and high interference assemblies 10 + new lot assemblies 5 + cyclic tension 3 + new lot CLD and shape 5 = <strong>26</strong></td>
+<td>Freeze inputs before viewing. Separate results by condition. If used for tuning, retire the holdout and reserve a new one.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The complete example totals <strong>116 planned histories</strong>. Existing IDs are preserved and the blind block is listed last. The count excludes qualification blanks, reference checks, additional directions, temperatures, skin pairs, ageing, sustained-load creep, failure and other materials. Pilot replicates are an initial design choice. Randomize within temperature, day and fixture blocks. Distribute repeats across sheets and cavities. Keep a new part or fresh contact track per history. For long holds schedule staggered starts, log actual time and avoid confounding lot with day.</p>
+<h3>Choose the levels</h3>
+<ul>
+<li>
+<p><strong>Equilibrium and shear.</strong> EQ means step and hold to a declared force-drift criterion at each strain. Base the threshold and time window on sensor drift, repeatability and the application tolerance. If the criterion is missed, retain elapsed time and classify the point as transient. For gamma_lin and gamma_check verify proportional response in small shear. Select SR0 and SR1 as measured local shear rates. The six SR runs give a fit and one combined challenge. To distinguish amplitude and rate, add the two crossed combinations using three fresh pairs each. See <a href="#history">cyclic and relaxation measurements</a>.</p>
+</li>
+<li>
+<p><strong>Pressure.</strong> Resolve p_range, q_range, K_rate, K_hold and both heights by the pressure-cell procedure and expected service states. Do not assign the free-compression percentage to a closed die.</p>
+</li>
+<li>
+<p><strong>Strain envelope.</strong> Screen tolerances and preliminary FE principal stretches or use camera measurements. Cover representative extremes with a proposed 10–20% margin on strain magnitude where nondamaging. Recheck local mesh artifacts. An example first pass for 20% working squeeze is 10%, 20% and 30% compressive strain magnitude. Set tensile, planar and biaxial limits from the actual local stretches. Do not use fracture strain as the fitting target.</p>
+</li>
+<li>
+<p><strong>Rate.</strong> Start with a reference nominal strain rate E0, provisionally 0.01 s⁻¹ for a slow baseline. Repeat at a lower and higher rate that bracket measured service rates. For a 25 mm gauge, 0.01 s⁻¹ gives about 15 mm/min gauge extension as an initial command estimate. Verify the achieved local rate optically. Machine speed and local material strain rate have different units.</p>
+</li>
+<li>
+<p><strong>Squeeze and time.</strong> R uses three independent specimens per level. Use a controlled service ramp and hold through the longest intended validation time. If unknown, screen short and long dwells D0 = 10 s and D1 = 3,600 s, then extend to actual service duration. Sample early time densely and store logarithmic checkpoints for reporting. Do not extrapolate one hour to years.</p>
+</li>
+<li>
+<p><strong>Friction.</strong> Set P0 and V0 from contact pressure and local sliding speed. PL, PH, VL and VH bound meaningful service conditions. Stage B changes one factor at a time around center. Stage V tests PH with VH and D1 together. If error suggests interaction, fill in the corners of the 3 × 3 design and hold back fresh combinations. Repeat separately when dry, wet and lubricated states matter.</p>
+</li>
+<li>
+<p><strong>Acquisition.</strong> Choose at least 20 samples across the shortest peak of interest as a pilot rule. A 0.2 mm event at 10 mm/s lasts 20 ms, suggesting 1 kHz for 20 samples, with sensor bandwidth and filtering verified separately. If the installed unit cannot resolve it, use appropriate instrumentation. Slowing a rate-dependent process changes the experiment. Store raw synchronized streams and all filter settings.</p>
+</li>
+</ul>
+<h3>Keep the evidence</h3>
+<p>Use <a href="templates/run_metadata.csv">run metadata</a> and <a href="templates/raw_trace.csv">time histories</a>. Preserve the original machine export. Keep force in N, displacement in mm, time in s, temperature in °C, and stress in MPa. For native hyperelastic input use nominal stress = signed force / undeformed area and nominal strain = signed local change / original gauge. A local gap measurement takes priority over stroke. If stroke is unavoidable, characterize frame compliance with the same attachments and apply the measured correction once. A stiff reference cannot correct grip slip or deformation outside the gauge.</p>
+<p>Repeat or flag loss of contact, clipping, drift, noisy zero, jaw slip, excessive tilt, early failure or excessive barreling. Keep outliers with the reason for any exclusion. Compare every curve to its replicates, including cycle and specimen spread. Freeze geometry, friction law, material parameters and acceptance criteria before the blind trial. Standards here identify reference methods. Use the complete controlled edition for a formal compliance claim and mark adaptations explicitly.</p>
+</div></article><article class="chapter" id="samples"><a class="toplink" href="#top">↑ Index</a><div class="kicker">02 / Samples &amp; skin</div>
+<div class="guideJA" lang="ja" data-raw><h3>押出材の表皮と内部を区別する</h3>
+<p>ロット、採取位置、押出方向、表裏、試験片寸法、温度を記録します。実製品と同じ表面を残した試験片を用意します。表皮の有無や厚さは製法や材料によって異なるため、断面観察と対照試験で確認します。</p>
+<p><a href="skin_pairs.csv">表面比較用 CSV</a> を使い、近い位置から採取した表皮付きと内部材を同じ条件で比較します。厚さ、断面積、切削の影響も記録します。<a href="lab.html">試験ツール</a> でペア差を確認し、実製品の摩擦と圧縮応答への影響を別々に評価します。</p>
+</div>
+<button type="button" class="guideJA outline" lang="ja" aria-controls="original-samples" aria-expanded="false" data-raw>英語の全文を表示</button>
+<div class="guideText" id="original-samples" lang="en"><h1>Making specimens and isolating the surface effect</h1>
+<p><strong>Preserve production faces first.</strong> Use different stock to investigate bulk response. A tensile strip cut <em>through</em> the wall, with the original broad faces left intact, is fundamentally different from a layer skived <em>parallel</em> to the surface. Name the faces and orientation on every specimen. Do not assume a standard skin thickness, stiffness ratio or direction of bias.</p>
+<h2>What a skin can mean</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Product</th>
+<th>Evidence and limit</th>
+<th>What to examine</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dense extruded EPDM</td>
+<td><a href="https://saemobilus.sae.org/papers/study-hydrodynamic-viscoelastic-properties-affecting-surface-appearance-extruded-epdm-compounds-890363">EPDM extrusion research</a> relates process and rheology to surface appearance. This does not establish a universal distinct hard film on every dense profile.</td>
+<td>Check texture, die lines, surface deposits, differences in cure, oxidation, orientation and intentional coatings separately. A glossy band alone is inconclusive.</td>
+</tr>
+<tr>
+<td>Sponge or cellular EPDM</td>
+<td><a href="https://www.dsu-nl.com/en-EU/catalog/epdm-neoprene-sponge-rubber-and-foam-profiles">An EPDM extruder describes closed surfaces</a> on its profiles. <a href="https://www.dt-bremen.de/UserFiles/file/pdf/Profile.pdf#page=22">A second catalog</a> identifies skinned sponge profiles. <a href="https://link.springer.com/article/10.1007/s00161-021-01004-4">Foamed EPDM research</a> treats a compressible, time-dependent structure.</td>
+<td>Look for an unfoamed or less porous exterior and a gradual cell-density transition. An intact face can constrain cell deformation. Cutting through it can open cells and change air flow. Separate that from venting of a hollow bulb.</td>
+</tr>
+<tr>
+<td>Coated, flocked or coextruded profile</td>
+<td><a href="https://www.dupont.com/molykote/anti-friction-coatings.html">Anti-friction coatings</a> are engineered surface treatments. A slip coating, decorative cap, textile and molded outer layer can have different purposes.</td>
+<td>Ask for the cross-section drawing and finishing operation. Retain each sliding face. A friction change can matter even when there is no measurable tensile stiffness change.</td>
+</tr>
+<tr>
+<td>Other polymers</td>
+<td><a href="https://www.mdpi.com/2073-4360/13/3/462">Injection-molded polypropylene microscopy</a> shows surface, shear and core regions. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12030404/">A related mechanical study</a> examines molding conditions and location.</td>
+<td>Check flow and cross-flow directions, gate distance, cooling, crystallinity and fiber orientation if applicable. These findings cannot be transferred automatically to every extrudate or amorphous polymer.</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="https://www.iso.org/standard/70323.html">ISO 23529</a> addresses preparation and conditioning. Its <a href="https://cdn.standards.iteh.ai/samples/70323/7b12c1be6a7946b098925802fba57e19/ISO-23529-2016.pdf#page=8">section 7 preview</a> flags surface changes from splitting or buffing. Keep the original contact surface for friction, wear, sealing and component work. For cellular rubber check the product specification, for example <a href="https://store.astm.org/standards/d1056">ASTM D1056</a>, and document departures for simulation tests.</p>
+<h2>Sample fabrication sequence</h2>
+<ol>
+<li><strong>Freeze provenance.</strong> Collect untested production sections from at least three well-separated positions in one run. Identify inside, outside, die or mold location, machine direction, lot, coatings and age. Mark only the grip or scrap zone. Photograph the section with a scale before cutting. Keep separate protected pieces for sliding. Record which side contacted packaging.</li>
+<li><strong>Prepare witness stock.</strong> If uncured production compound is available, use the plant's approved process, batch mixing record and a controlled laboratory mold. <a href="https://www.iso.org/standard/61314.html">ISO 2393</a> covers laboratory rubber mixes. Use compound-specific cure data and verify the thermal history through the actual thickness. Mold flat sheets and individual cylinders with parallel faces. Record pressure, time, temperature, cooling, mold finish, release agent and post-cure. Use established processing limits. A generic temperature and cure time cannot represent all EPDM. Match to an extruded witness strip made on the same line if possible.</li>
+<li><strong>Qualify the section.</strong> Make perpendicular sacrificial sections with a sharp supported cutting or microtomy method that does not crush the cells or drag a surface film. Image under calibrated reflected light. Use multiple section planes. For a pilot use three positions along the profile and four sites around each section, separating lip, root, inner and outer faces. Measure total thickness and any visible band independently on each face. Record the resolution. Report “no layer resolved at this scale” when appropriate.</li>
+<li><strong>Resolve ambiguous layers.</strong> Check cell area fraction by depth in foam or use micro-CT. Look for composition or coating changes by surface spectroscopy if needed. On dense rubber use a validated section indentation method at matched dwell and temperature if the contact size and edge clearance resolve the band. <a href="https://www.iso.org/standard/74967.html">ISO 48-2</a> provides hardness methods. A conventional durometer reading averages a finite volume. It cannot identify a very thin film by itself. Compare untreated faces before considering any cleaning trial.</li>
+<li><strong>Cut tension and planar coupons.</strong> Use a sharp standard cutting die, flat sacrificial backing and a qualified guarded press. <a href="https://www.elastocon.se/en/learn-more/about-testing/preparation-of-test-pieces-for-rubber-testing">Elastocon's preparation overview</a> illustrates the equipment. Orient paired strips along and across the process when width permits. Use the complete die geometry of the chosen ISO 37 or ASTM D412 method. Preserve both broad faces of the native group. Inspect gauge edges under magnification, mark an optical gauge away from shoulders and measure unloaded gauge width and thickness at multiple stations with controlled low contact pressure. Reject nicks or distorted gauges. Use a nonstandard miniature test with a geometry-specific model if no standard gauge fits.</li>
+<li><strong>Cut the remaining specimens.</strong> Leave grip lands on planar coupons. For radial biaxial testing cut the disk and attachment pattern to the qualified rig drawing. Use a circular punch or molded puck with parallel flat ends for compression. Avoid stacked cut pieces for free compression. For foam retain cell scale, skin and original rise direction. For bonded shear use matched thickness blocks and inspect the bond line. For friction bond or clamp only the back face, with no adhesive bleed to the track. For profile compression, keep free length, end constraints and vent openings identical. For a nominally uniform section compare two lengths and report N/mm only after checking end effects.</li>
+<li><strong>Prepare the core group separately.</strong> Use a precision splitter or skiving process on supported material. Remove the measured transition symmetrically where possible. Verify residual thickness and removed depth microscopically. Document tool marks, time after cutting and any heating. A freshly exposed face changes texture and chemistry. Avoid treating abrasion as a faithful substitute for the production surface.</li>
+<li><strong>Recondition and measure.</strong> For rubber use at least 16 hours from forming to testing under <a href="https://cdn.standards.iteh.ai/samples/70323/7b12c1be6a7946b098925802fba57e19/ISO-23529-2016.pdf#page=7">ISO 23529, clause 6.2</a>. A product specification or test method can require longer. This is separate from conditioning after cutting. Match time since manufacture, then apply the specified post-preparation interval and environment. Record both. Use separate fresh coupons for first insertion, conditioned loading, creep and friction. Never stretch a “virgin” specimen to check the grips. Archive a retained strip from each lot.</li>
+</ol>
+<h2>Matched experiment</h2>
+<p>Use <a href="skin_pairs.csv">the paired run sheet</a>. Select five independent blocks of adjacent material per comparison as an initial screen. Cut a separate group for every destructive history. More lots are needed for a production conclusion. For a double-sided friction fixture, each observation uses two matched pads. Randomize within each block and bracket the run with a reference surface.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Comparison</th>
+<th>Control the following</th>
+<th>Primary result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Native wall versus core tension</td>
+<td>Same orientation and position. Prefer adjacent surface-retaining and interior lamellae of equal thickness when possible. Also test the full wall as a product witness.</td>
+<td>Nominal stress at fixed stretches, first versus repeat peaks, loop area and recovery.</td>
+</tr>
+<tr>
+<td>Intact versus exposed compression</td>
+<td>Match diameter/height ratio, strain, rate, contact condition and vent state. Use corrected gap. If that is infeasible, model the exact geometry and report the comparison as confounded.</td>
+<td>Force per original area versus squeeze, lateral bulge, ratio of held to initial force and recovery.</td>
+</tr>
+<tr>
+<td>Production face versus cut face</td>
+<td>Use the same counterface material and finish, pressure, speed, rest, sliding direction, pad dimensions and prescribed lubricant dose. Use fresh matched tracks.</td>
+<td>Separate breakaway, steady sliding and reverse breakaway coefficients. Texture changes are part of this surface contrast.</td>
+</tr>
+<tr>
+<td>Full assembly versus predictions</td>
+<td>Use untouched parts. Compare a homogeneous model with measured friction, then a layered model with that same friction. Separately change only friction.</td>
+<td>Blind compression, insertion, pull-out, peak travel and contact shape. Do not shave a part and compare forces at the old gap as proof of a skin effect.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Quantify the effect.</strong> For each matched pair report the signed difference native − core, the percentage versus core when safely away from zero, and variability across independent pairs. For a positive quantity a log ratio is also useful. Compare the interval of plausible effects with a predeclared force tolerance. Repeatability and instrument uncertainty set the smallest effect worth interpreting. Keep individual curves. A difference between plaque and extrusion also includes cure and processing history.</p>
+<p><strong>Illustrative sensitivity.</strong> In a flat wall loaded parallel to two equal skins, assume equal axial strain and perfect bonding. The two skins occupy fraction f = 2t/h. The approximate axial stiffness ratio to an all-core section is 1 + f(r − 1), with r the skin/core modulus ratio at the same state. For symmetric small-strain bending it is 1 + (r − 1)[1 − (1 − f)³]. With an assumed 2 mm wall, 0.05 mm per face and r = 3, the increases are <strong>10% in membrane stiffness and 28.5% in bending</strong>. These section calculations illustrate sensitivity. No EPDM thickness or force correction is implied. Softer skins reverse the trend. Cellular collapse, compression, friction, one-sided layers and finite-strain folding require other analyses.</p>
+<p><strong>Model choice.</strong> If only sliding changes, retain the bulk fit and use the measured interface law. For one wall gauge with small repeatable bulk differences, an intact-wall effective model may be enough within that range. For thickness-dependent bending or squeeze, use measured layer geometry with distinct laws and change only justified parameters. Tie a demonstrably bonded layer, check element resolution and avoid counting a skin twice on a core fitted to intact-wall data. For a gradual profile use a small number of zones. Compare against a second gauge or section unseen in fitting.</p>
+</div></article><article class="chapter" id="volume"><a class="toplink" href="#top">↑ Index</a><div class="kicker">03 / Closed compression &amp; volume</div>
+<div class="guideJA" lang="ja" data-raw><h3>体積変化と拘束下の剛性を区別する</h3>
+<p><a href="volume.html">体積変化</a> で測定方法を選びます。静水圧試験は圧力と補正後の体積比 J、または装置の変形分を差し引ける体積減少量を使います。初期傾きは評価区間と試験片を変えて比較します。</p>
+<p>密閉圧縮で測る軸力には摩擦や金型変形の影響も含まれます。見かけの拘束弾性率 M をそのまま K₀ に使わず、治具全体の解析と照合します。自由変形の 3 方向ひずみからは局所体積変化を確認できます。</p>
+</div>
+<button type="button" class="guideJA outline" lang="ja" aria-controls="original-volume" aria-expanded="false" data-raw>英語の全文を表示</button>
+<div class="guideText" id="original-volume" lang="en"><h1>Closed compression and volume change</h1>
+<p><strong>For a trapped dense seal, measure volume change.</strong> Use a hydrostatic pressure–volume test to identify compressibility, a closed-die test to challenge it under lateral restraint, and an actual assembly to validate the prediction. A freely compressed coupon can shorten substantially by expanding sideways while losing very little volume. A seal in a partly filled groove can still flow into free space.</p>
+<p><a href="volume.html">Open the Volume calculator</a> · <a href="templates/pressure_record.csv">Pressure record</a> · <a href="pilot_runs.csv">Run schedule</a></p>
+<h2>Which measurement answers which question?</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Loading and fixture</th>
+<th>Direct observation</th>
+<th>Appropriate use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Uniaxial tension or free compression</td>
+<td>Force, axial stretch, width stretch and thickness stretch</td>
+<td>Check the deformation and possible dilation on this path. Estimate J from three stretches only if they describe the same homogeneous region and shear is negligible.</td>
+</tr>
+<tr>
+<td>Bonded compression between plates</td>
+<td>Load, gap and bulge with restricted ends but free sides</td>
+<td>Validate end constraint and shape-factor sensitivity in a fixture model. A bulging pad still has free surface.</td>
+</tr>
+<tr>
+<td><strong>KC · Closed or confined compression</strong></td>
+<td>A cylinder fully occupies a calibrated rigid bore. The piston loads it axially, with no intended sideways expansion. Measure axial stress q and apparent volume ratio.</td>
+<td>Directly test resistance to trapped squeeze and compare two heights. Deviatoric stress and wall friction can contribute to q.</td>
+</tr>
+<tr>
+<td><strong>KH · Hydrostatic compression</strong></td>
+<td>An independently measured fluid pressure acts around the specimen. Correct the volume signal for the system.</td>
+<td>Determine the pressure–volume curve and low-pressure bulk stiffness.</td>
+</tr>
+<tr>
+<td><strong>Q · Real groove or hollow bulb</strong></td>
+<td>Load, local tool gap, fold, leakage or vent state, length and contact order</td>
+<td>Validate CLD, geometry, skin and installed constraint. An air cavity is separate from rubber material volume.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Abaqus describes <a href="https://docs.software.vt.edu/abaqusv2026/English/SIMACAEMATRefMap/simamat-c-hyperelastic.htm">rigid confinement as an approximate volumetric test</a> when the bulk modulus greatly exceeds the shear modulus. <a href="https://www.sciencedirect.com/science/article/pii/S0142941823002155">Direct hydrostatic measurements with a piston and cylinder</a> distinguish this from immersing the specimen under pressure. A <a href="https://www.sciencedirect.com/science/article/pii/S0167663624002850">confined-test study using local measurements</a> illustrates the value of checking actual motion. Results for other compounds are method references only.</p>
+<h3>Decide how far to test</h3>
+<ul>
+<li>First inspect the maximum local hydrostatic pressure, deformed free surfaces, initial void space, tolerances and available vent paths. Use Abaqus stress output PRESS for material mean pressure. CPRESS is a local interface pressure. They are different measurements.</li>
+<li>Vary K₀ over a documented plausible range from the compound supplier, a preliminary KH test or comparable validated material measurements. Hold the deviatoric parameters, friction and geometry fixed. Compare changes in force, critical local gap, fold direction and tracked shape against the allowance for material uncertainty. Check the highest fill, worst tolerance and relevant service rate.</li>
+<li>If meaningful sensitivity remains, the plausible range is unknown, or the part approaches full entrapment, include the K block. If KC is the only available method, treat the result as an estimate, validate the fixture model on the other height and obtain a hydrostatic cross-check before relying on it for critical predictions. Document any decision to omit KH. Perfect incompressibility can preclude the deformation required in a fully closed cavity.</li>
+<li>A sponge, open-cell foam, closed-cell foam, layered wall or porous plastic needs separate characterization. Imperfect venting, cell collapse, fluid infiltration and compaction can dominate apparent volume loss. Determine density, recovery, rate and lateral strain. Compare relevant vent states and use an appropriate compressible law. This calculator does not identify Hyperfoam or irreversible crush parameters.</li>
+</ul>
+<h2>Check force and displacement on both Autographs</h2>
+<p>The 500 N and 5 kN capacities describe the machines. Pressure ratings must be established separately for the test cell. Check the <a href="guide.html#load-range">force range</a> against the raw peak, including loads later subtracted during reduction. For a direct-acting piston, ideal axial force in N equals pressure in MPa times effective area in mm². For KC use the projected load area and axial stress. Actual force can include drag, differential pressure areas and preload. Use the qualified cell's calibration.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Arithmetic example only</th>
+<th style="text-align:right">Effective area</th>
+<th style="text-align:right">Axial load at 10 MPa</th>
+<th style="text-align:right">Axial load at 20 MPa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10 mm effective diameter</td>
+<td style="text-align:right">78.54 mm²</td>
+<td style="text-align:right">785 N</td>
+<td style="text-align:right">1,571 N</td>
+</tr>
+<tr>
+<td>20 mm effective diameter</td>
+<td style="text-align:right">314.16 mm²</td>
+<td style="text-align:right">3,142 N</td>
+<td style="text-align:right">6,283 N</td>
+</tr>
+<tr>
+<td>29 mm effective diameter</td>
+<td style="text-align:right">660.52 mm²</td>
+<td style="text-align:right">6,605 N</td>
+<td style="text-align:right">13,210 N</td>
+</tr>
+</tbody>
+</table></div>
+<p>All six illustrated loads exceed 500 N. Only the first three values below 5 kN (785 N, 1,571 N and 3,142 N) merit a further check on that system. The 29 mm trial puck mentioned for free compression can exceed the frame range even at 10 MPa axial stress in a die. <strong>Do not transfer the free-compression stroke or squeeze percentage to a filled die.</strong> These estimates are neither pressure limits nor fabrication dimensions. Use a pressure-rated system with documented operating envelope, approved adapters, protective measures, applicable local inspection requirements and a qualified operator. The pressure cell, piston, force sensor, fixture, mounting and frame all have limits. Seek a qualified specialist cell when these are unknown. See <a href="https://www.hse.gov.uk/pressure-systems/user.htm">pressure equipment operating guidance</a> and <a href="https://www.hse.gov.uk/pubns/gs4.pdf">HSE pressure testing guidance</a>.</p>
+<p><strong>Resolution example.</strong> Suppose K₀ = 2,000 MPa solely for calculation. For dense rubber with G₀ much smaller, a 10 MPa pressure change gives about 0.5% volume loss. With a fixed bore and initial height 10 mm this is about <strong>0.050 mm</strong> of local piston motion. A 0.005 mm systematic travel error would consume 10% of that signal. Use the smallest informative pressure increment to set the uncertainty requirement. Neither machine rating tells us about whether this motion can be resolved.</p>
+<h2>KH · Pressure versus volume</h2>
+<p><strong>K100–K102.</strong> Use three independently prepared solid specimens with the production formulation, cure, storage history and density. Record process orientation and coating. Avoid stacks, trapped macrovoids, bonded dissimilar layers or full hollow profiles. Measure reference volume V₀ at the test temperature using a validated dimensional or displacement method. Establish compatibility with the pressure medium and check for mass or size change. Qualify any barrier or jacket separately.</p>
+<ol>
+<li>Use a calibrated hydrostatic cell or dilatometer with pressure transducer, temperature measurement and independent piston displacement or direct volume sensing. Measure pressure and volume simultaneously. Check the frame alignment and cell documentation. Pressure and specimen volume are the key channels.</li>
+<li>Establish a reference with known pressure–volume response, system calibration and pre/post blanks. Account for the cell and line expansion, pressure medium compressibility at the <strong>actual remaining fluid volume</strong>, any reference compressibility, temperature drift, gas, seal movement and sensor offsets. A full-fluid blank has a different fluid volume from the loaded cell. Simply subtracting it can bias K. Confirm repeatability and recovery on the reference.</li>
+<li>Select the pressure interval from the service envelope plus measurement uncertainty within approved ratings. Use enough low-pressure levels to resolve the initial slope and separate higher levels to detect curvature. As a pilot use six or more loaded stations with at least three inside the initial region. Use matched ramps, holds at selected levels and an unloading sequence. Record actual rate, specimen temperature, drift criterion, residual volume and elapsed recovery. Separate fast readings from end-of-hold readings.</li>
+<li>Set the origin at a measured unloaded reference. If a seating pressure is unavoidable, independently restore the true reference volume and pressure or report a local incremental slope about that preload. A shifted preload alone cannot recover K₀. Exclude unresolved seating points with a record of why. Retain the entire raw history.</li>
+<li>In <a href="volume.html">Volume</a> load a single increasing branch of corrected <a href="templates/volume_hydro.csv">pressure and J</a> or <a href="templates/volume_loss.csv">volume loss</a>. In the latter, system_loss_mm3 is the signed, matched contribution that needs to be subtracted from the apparent positive loss. Enter V₀ in mm³. The app calculates J = 1 − (apparent loss − system loss)/V₀. Supply one physical condition per reduction.</li>
+</ol>
+<h3>Interpret the fit</h3>
+<p>Use p positive in compression and J = V/V₀. The isothermal tangent bulk modulus along this path is K = −J dp/dJ. At the unloaded origin K₀ = −dp/dJ at J = 1. The calculator approximates this with a through-origin least-squares slope of p versus x = 1 − J over a user-selected initial interval. Kfit = Σ(xp)/Σ(x²). All included stations carry equal weight. It is a slope over a finite range. Inspect the residuals, look for curvature and vary the cutoff. A 5% secant-spread warning is a review aid, independent of any acceptance specification.</p>
+<p>Fit each specimen separately. Report curves, initial slopes, mean, spread, systematic corrections and sensitivity to the fit interval. Report pressure, temperature and rate limits. Repeat across lots if variation matters. For a first uncertainty screen on K ≈ p/x with independent errors, the relative standard uncertainty is approximately √[(uₚ/p)² + (uₓ/x)²]. Calibration bias and correlated effects require an explicit allowance. If volume loss is comparable to its uncertainty, improve the measurement or bound K instead of reporting a precise number.</p>
+<h2>KC · Rigid closed die</h2>
+<p><strong>K103–K105 and K106–K108.</strong> Use three single-piece dense cylinders at each of two initial heights, same bore, batch and surface treatment. Handle the actual production surface consistently. Use parallel, flat ends. Measure unloaded diameter, height, mass and roundness under controlled low measurement force. An undersize plug, end recess, clearance, initial interference or trapped air changes the apparent travel before full restraint. Never force an oversize or uncertain specimen into a die.</p>
+<ol>
+<li>Use a qualified laterally stiff cavity and aligned piston with calibrated effective area, independent local travel sensing across the load path, calibrated axial force and temperature. Opposing displacement measurements help detect tilt. Where available, record bottom reaction or radial pressure for an independent check of wall loads. Obtain the bore dimension and pressure-dependent expansion correction from fixture qualification.</li>
+<li>Characterize unloaded motion, drag and compliance using appropriate references. Use force-dependent displacement corrections from a known reference and account for its own elastic deformation. Avoid double correction if the local sensor already excludes frame deflection. Establish a physical zero using independently verified initial filling. Reject partial filling, leakage, extrusion into a gap, sticking, excessive tilt or unresolved friction. A blank alone cannot remove specimen-wall shear.</li>
+<li>Run the reviewed stress-controlled or bounded small-displacement protocol to the agreed axial stress range within the equipment limits. Match rate, dwell, temperature and loading branch between heights. Record loading, hold, unloading and recovery. Compare height effects at matching conditions. A difference beyond the uncertainty budget calls for a fixture analysis.</li>
+<li>Enter the <a href="templates/volume_die.csv">closed-die columns</a> with positive compressive force and local travel. drag_N and system_mm are signed corrections established at each station. Use zero only when justified. The calculator uses A = πD²/4, q = (F − Fdrag)/A and apparent J = 1 − (travel − system travel)/h₀. These equations assume a completely filled constant bore with no escaping material. For a changing bore use measured current volume or a fixture model.</li>
+<li>The reported slope M is the <strong>constrained axial modulus</strong>. For ideal homogeneous, isotropic small-strain behavior with zero transverse strain, the linear elastic stress decomposition gives M = K₀ + 4G₀/3. An independent G₀ at the same temperature, timescale and history gives a first estimate K₀ ≈ M − 4G₀/3. This correction cannot remove fixture error. For finite strain, wall friction, cellular material or significant die compliance, use the full response and an inverse model of the rig. The calculator deliberately withholds Abaqus volumetric test data for this route.</li>
+</ol>
+<h2>Abaqus handoff and independent check</h2>
+<ul>
+<li><strong>Coefficient route.</strong> Enter the reviewed KH stiffness in MPa in <a href="index.html">Rubber</a> or <a href="history.html">Cycles &amp; time</a>. For the supported forms the initial volumetric parameter D₁ or D = 2/K₀, in MPa⁻¹. K₀ = 2,000 MPa would give 0.001 MPa⁻¹. Higher-order terms are not identified by the app. The initial modulus alone cannot generally represent a nonlinear pressure curve. Rerun free and confined tests because the baseline distortional fits assume incompressibility.</li>
+<li><strong>Test-data route.</strong> The hydrostatic export writes <a href="https://docs.software.vt.edu/abaqusv2026/English/SIMACAEKEYRefMap/simakey-r-volumetrictestdata.htm">*VOLUMETRIC TEST DATA</a> in pressure, J order for a compatible hyperelastic test-data definition. It writes the complete loaded branch, omitting the automatic zero point. Supply the other applicable deformation modes in that deck. Abaqus may fit over a different interval from the initial window here. Do not append these data to a fitted coefficient card.</li>
+<li><strong>Validation.</strong> Use hybrid solids in Abaqus/Standard for nearly incompressible dense material. Request stress, current volume EVOL and nodal force and displacement. For a homogeneous coupon compare summed current volume to initial volume. Check mean pressure from the stress trace, axial reaction divided by current face area, actual compression and shape separately. In a real die represent clearances, wall contact and fixture compliance. Freeze parameters, then predict the second height, Q and the blind CLD and shape histories. <a href="#link">Detailed workflow</a>.</li>
+<li><strong>Solver evidence.</strong> Two independent 10 mm synthetic C3D8H cubes with G₀ = 1 MPa and K₀ = 2,000 MPa were loaded to 20 MPa. The <a href="audit/pressure.inp">pressure deck</a> applies equal pressure on three faces of one cube with symmetry on the other three. The other cube has transverse restraint and axial pressure. Tied face-normal motions preserve the intended homogeneous paths while leaving the pressure response free. The two disconnected regions are intentional. In <a href="audit/volume_checks.csv">Abaqus/Standard 2024</a>, J reached 0.990000 and about 0.990007 respectively. At the same 20 MPa axial stress, the latter mean pressure was about 19.9865 MPa. A <a href="audit/pressure_data.inp">second job</a> used the exported pressure–J data. These are ideal solver checks, without measured fixture error or real EPDM data.</li>
+</ul>
+</div></article><article class="chapter" id="math"><a class="toplink" href="#top">↑ Index</a><div class="kicker">04 / Abaqus &amp; methods</div>
+<div class="guideJA" lang="ja" data-raw><h3>複数のモデルを同じデータで比較する</h3>
+<p><a href="index.html">ゴム</a> で同定用系列に <code>fit</code>、独立した検証系列に <code>check</code> を指定します。系列ごとの曲線、同定誤差、検証誤差、安定性の警告を確認します。使う範囲の端点も比較してください。</p>
+<p>材料名と必要に応じて実測 K₀ を入力し、材料定義を保存します。Abaqus の単位、要素、境界条件に合わせ、単要素試験の応力と反力を確認してから部品解析に進みます。</p>
+</div>
+<button type="button" class="guideJA outline" lang="ja" aria-controls="original-math" aria-expanded="false" data-raw>英語の全文を表示</button>
+<div class="guideText" id="original-math" lang="en"><h1>From Autograph data to Abaqus forces</h1>
+<p>Open <a href="index.html">Material fit</a>, <a href="index.html#forces">Part forces</a> or <a href="lab.html">Lab tools</a> in a current desktop browser. All run offline from the project folder. The first screen uses invented data. No production force has been predicted. Keep original files and save outputs separately. An example overwrites the working text of its tab. The browser does not store edits after closing.</p>
+<h2>Input and output</h2>
+<p>For numeric tables with plain headers, open the <a href="records.html">working copy editor</a> from Prepare or Lab tools. It accepts decimal-point tables with two to sixty uniquely named numeric columns. File import or Read table starts a new working copy. The source box stays unchanged while the preview, plot and CSV use the latest operation. Work on a copy and save the processing log. A shifted channel removes the last selected row. A secant toe correction subtracts the strain intercept of the chosen two endpoints from all strains. Check the elastic region independently. Replace a time channel only when the true sample interval is known. Constructed time from strain rate is for virtual data. It cannot recover real dwell times. Sorting changes chronology. Check every altered record before using it for a history fit.</p>
+<p>For multiple materials open <a href="materials.html">Library</a>. Import one reviewed material block at a time, add source, lot and revision, then add it to the library. Use the checkboxes to choose one revision per name. Save a JSON library and a combined material.inp. The name check is case-insensitive and mixing recognized demonstration blocks with working blocks is blocked. The reader accepts a subset of native keywords and preserves the numeric data. It does not certify units, stability or keyword compatibility. Original data, solver decks and their material assignments remain separate records.</p>
+<ol>
+<li>Start in <a href="prepare.html">Prepare</a> for a simple delimited machine export. Enter the first and last numeric line and the 1-based displacement and force columns. Use measured gauge dimensions. The built-in numbers are synthetic. The reader handles plain numeric columns in UTF-8 text with decimal points. Remove any metadata lines inside the data section and quoted delimiters in a working copy. Refer to the controller export for units. The actual Autograph export format has not been supplied.</li>
+<li>Review the raw branch. Zero only a justified initial offset. Use the signed scaling controls for unit or sign changes. The rolling average keeps edge points unchanged. Linear resampling uses strain and rejects reversals. Retain the unsmoothed curve to quantify peak attenuation. Never convert an unloading curve to a virgin loading curve by reversing row order.</li>
+<li>Assign a series ID and role, add the series, then repeat for other specimens. Save both the processing log and assembled CSV. Open it in Material fit. Save a local JSON project to retain the two main input tables, material name, bulk input, notes and active view. Reopening recalculates the model results. Keep preparation files and Lab tools exports separately. No autoload, cloud storage or original MCAL write-back occurs.</li>
+</ol>
+<ul>
+<li>Keep the original machine file. Reduce a copy to <a href="templates/coupon.csv">nominal data</a> or <a href="templates/local_extension.csv">force and local extension</a> with the exact header row. One series = one branch of one specimen. Use a unique simple alphanumeric ID. Use <code>fit</code> for calibration and <code>check</code> for an independent comparison. Balance replicate counts by mode. Do not combine virgin and stabilized curves, rates, temperatures, materials or surface states in one baseline.</li>
+<li>Use decimal points. The main parser accepts comma, tab or semicolon delimiters, one numeric observation per row and no embedded delimiters. Use seconds, N, mm, mm², MPa and fractional engineering strains. A 30% compressive strain is −0.30 and the corresponding stress is negative. Use a simple minus sign. Compression input must be uniform and unconfined enough to justify a homogeneous law.</li>
+<li><code>tension</code> and <code>compression</code> are uniaxial. <code>planar</code> means constrained-width tension. <code>biaxial</code> is equal biaxial tension per axis. <code>shear</code> means engineering shear strain and nominal shear traction. In the two-block shear fixture use one block thickness and the summed loaded areas. Reduce multi-arm biaxial loads before import.</li>
+<li>Select a candidate by its name. Inspect curves separately, including compression and hidden modes. The default is the lowest training error among the screened fits. Save the residual CSV and material card. Review any warning. The include file supplies one material definition for a separate analysis. Choose a distinct material name and use the same units throughout.</li>
+<li>Use <a href="templates/part.csv">the part template</a> for one paired history at a time. Set phase to <code>compression</code>, <code>insertion</code>, <code>dwell</code>, <code>breakaway</code> or <code>withdrawal</code>. Segment by physical events using the same rule for simulation and test. The x-column is increasing local travel in mm from the phase start or elapsed seconds for dwell. Orient resistance positive in both columns. Do not take absolute values across reversals. Align contact zero once, then interpolate both traces on the common domain using a sufficiently dense uniform grid. Include both peaks. No automatic registration is performed.</li>
+</ul>
+<h2>Model calculations</h2>
+<p>The five native forms use <a href="https://docs.software.vt.edu/abaqusv2026/English/SIMACAEMATRefMap/simamat-c-hyperelastic.htm">Abaqus hyperelastic definitions</a> and <a href="https://docs.software.vt.edu/abaqusv2026/English/SIMACAEKEYRefMap/simakey-r-hyperelastic.htm">keyword order</a>. Incompressible uniaxial stretches are λ, λ⁻¹ᐟ², λ⁻¹ᐟ². Planar uses λ, 1, λ⁻¹. Equal biaxial uses λ, λ, λ⁻². The per-axis equibiaxial nominal stress is half the derivative of energy along that path. In simple shear the conjugate traction is the energy derivative with respect to γ.</p>
+<ul>
+<li>Neo-Hooke, Mooney–Rivlin and Yeoh use column-scaled least squares. A single planar or simple shear curve cannot separate the two Mooney coefficients. Yeoh can be unstable during extrapolation. Treat negative coefficients as a reason for extra checks.</li>
+<li>Two-term Ogden uses nonnegative shear weights with a grid and bounded Nelder–Mead refinement from multiple starts for two distinct exponents between −8 and 8, excluding magnitudes below 0.25 and pairs less than 0.25 apart. At each trial the fit solves for the best nonnegative weights. Several smaller restarts reduce the risk of stagnation near a bound. Planar tension and simple shear alone cannot resolve the signs of the exponents. This restricted search can miss solutions. Abaqus uses 2μᵢ/αᵢ² in the energy. Check the convention before importing foreign coefficients.</li>
+<li>Abaqus Arruda–Boyce uses its five-term expansion. The locking stretch is searched from just above the largest observed training chain stretch to 100. The search samples reciprocal locking stretch, includes both bounds and refines sampled minima. The scale is identified by least squares. A weakly identified limit can mimic Neo-Hooke. The parameter μ differs from the initial shear modulus.</li>
+<li>Each curve contributes its mean squared nominal stress residual divided by its squared peak magnitude. The score is 100 times the square root of the mean of these curve contributions. Densely sampled regions influence their own curve. Resample by strain if necessary. Check data do not enter the regression. The slope screen covers all supplied ranges, including check ranges. It samples 200 increments per reported mode. It cannot certify multiaxial or Drucker stability.</li>
+<li>For an independently known K₀, D₁ or D = 2/K₀ in these forms and higher volumetric coefficients are zero. A blank K₀ produces an incompressible Standard candidate. Re-run finite-compressibility simulations if K₀ is supplied because the fitted distortional response assumed incompressibility. Use a different calibration if compressibility appreciably changes the response.</li>
+</ul>
+<h2>Lab tools and model history</h2>
+<ul>
+<li><strong>Legacy reader.</strong> Select an uncompressed .mcal project or parameter file. Inspect original units, flags and cases before converting. A missing loading mode is unknown. For a verified uniform uniaxial specimen with J ≈ 1, engineering strain = exp(log strain) − 1 and nominal stress = true stress / λ. For measured volume change the relation becomes P = Jσ/λ. The tool does not make that correction. The user confirmation applies only to a qualifying uniaxial case. A first-branch export stops at the first reversal and skips equal strains. Inspect this manually for noise, seating and hold points. No calibrated parameters from a foreign model are automatically assigned to an Abaqus law.</li>
+<li><strong>Virtual loading and residual check.</strong> Supply increasing time and a signed engineering strain path. Set parameters in the order displayed. Use this to check a known coupon. Time-dependent unloading requires a history model. For predicted and measured stress on an identical grid the score tool reports both normalizations identified in the MCalibration audit.</li>
+<li><strong>Prony.</strong> Use measured small-strain shear from rest, including the loading ramp and hold. Choose 1–6 positive increasing relaxation times resolved by the record. The solver integrates a piecewise linear shear strain history for each Maxwell branch and uses nonnegative least squares for the branch and equilibrium moduli. It exports relative shear weights Gᵢ/G₀ and zero bulk relaxation. G₀ = G∞ + ΣGᵢ. Compare another ramp rate and strain level. A shear relaxation series does not follow directly from the axial reaction of a confined puck.</li>
+<li><strong>Combining time dependence.</strong> Explicitly declare instantaneous versus long-term moduli when combining <a href="https://docs.software.vt.edu/abaqusv2026/English/SIMACAEMATRefMap/simamat-c-timevisco.htm">time-domain viscoelasticity</a> with hyperelasticity. For an instantaneous baseline use <code>MODULI=INSTANTANEOUS</code> on the appropriate hyperelastic definition with matching measured initial modulus. For a relaxed baseline check <code>MODULI=LONG TERM</code> and the implied instantaneous response. The shear snippet is intentionally separate. Confirm the small- and large-strain histories before combining them. Never stack relaxation onto a rate-specific fit without checking double counting.</li>
+<li><strong>Friction and surfaces.</strong> Use independent normal loads and signed blank drag. For a single face set N2 to zero. Work with actual local slip. For paired surface tests choose one response and unit at a time. A mean difference without matched geometry, conditioning and uncertainty cannot identify a skin modulus.</li>
+</ul>
+<h2>Abaqus procedure for force correlation</h2>
+<ol>
+<li>Check each card in <strong>Property → Material → Evaluate</strong> and independent single-element paths. Examine warnings, free transverse strains, fitted strain envelope and volumetric response. Start with Standard, geometric nonlinearity and suitable hybrid solids such as C3D8H for nearly incompressible material. Use axisymmetry only for a truly symmetric part, loading and contact. Reproduce the actual contact geometry, fixture compliance and imperfections if they matter.</li>
+<li>Enable finite sliding and self-contact where lips fold. Enter <a href="https://docs.software.vt.edu/abaqusv2026/English/SIMACAEITNRefMap/simaitn-c-friction.htm">friction data</a> against pressure, slip rate and temperature only when supported. A constant coefficient cannot represent arbitrary dwell-dependent adhesion. Use separate bounded scenarios first, then a verified state-dependent law if necessary. Avoid compensating for missing friction by increasing the rubber stiffness.</li>
+<li>Model assembly, tool release, actual dwell and removal sequentially. Transfer deformation, contact and internal state. For time-dependent Standard runs use a procedure that evolves viscoelasticity, such as <a href="https://docs.software.vt.edu/abaqusv2026/English/SIMACAEANLRefMap/simaanl-c-visco.htm">quasi-static Visco</a> where appropriate. Extra step time in an ordinary Static, General hold alone does not model transient relaxation. If snap-through needs dynamics, check inertia, mass scaling, artificial energy and contact resolution. In Explicit specify physical compressibility and density. Do not accelerate a rate-sensitive path without sensitivity checks.</li>
+<li>Compare primary loading and unload/reload after matching history. Check <a href="https://docs.software.vt.edu/abaqusv2026/English/SIMACAEMATRefMap/simamat-c-mullins.htm">Mullins softening</a> for amplitude history. Check <a href="https://docs.software.vt.edu/abaqusv2026/English/SIMACAEMATRefMap/simamat-c-nonlinvisco.htm">parallel rheological networks</a> for nonlinear rate effects or permanent deformation. Evaluate new parameters only on tests that distinguish them.</li>
+<li>Extract axial reaction RF and displacement U at the same tool reference point as the load cell, plus contact pressure, slip, opening and section motion for diagnosis. Compare unit conventions, sign, contact zero, dwell and fixture compliance. Refine the mesh around lips and radii and reduce increments independently until event force and location are insensitive. A proposed first screen is &lt;2% force change on another refinement. Check stabilization and kinetic energy effects separately.</li>
+</ol>
+<h2>What would count as agreement</h2>
+<p>A <a href="https://www.mdpi.com/2076-3417/9/1/133">published EPDM grommet study, Table 10</a> reported simulated versus measured insertion of 62.8 versus 50.0 N and separation of 77.1 versus 85.3 N. These correspond to +25.6% and −9.6%. A correct curve fit alone cannot guarantee accurate assembly forces.</p>
+<p>Set acceptance limits from part requirements and measurement uncertainty before opening blind data. As an exploratory target only, try ±10% of the measured mean for compression force at specified gaps, insertion peak and withdrawal peak individually, and also compare work, breakaway, end-of-dwell force and release travel. For near-zero loads use an absolute N tolerance from the instrument and decision margin. A tighter target such as ±5% needs adequate repeatability. Report the mean, scatter, outliers and observed failure mode separately by lot and condition. A prediction outside a functional limit remains a failure even if average error is small.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Miss</th>
+<th>First independent check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Compression high only in a groove</td>
+<td>Volume, cavity fill, venting, friction and bulk modulus.</td>
+</tr>
+<tr>
+<td>Compression matches but insertion is high</td>
+<td>Lead-in radius, local thickness, lubrication, rolling and sliding speed.</td>
+</tr>
+<tr>
+<td>Good insertion, poor retention</td>
+<td>Seated geometry, pressure relaxation, interface ageing, pull angle and first slip versus lip release.</td>
+</tr>
+<tr>
+<td>First use matches, repeat use fails</td>
+<td>Stress softening, unrecovered set, wear and lubricant transfer.</td>
+</tr>
+<tr>
+<td>All coupon fits look good, peak location shifts</td>
+<td>Datum, clearance, fixture displacement, geometry and contact sequence.</td>
+</tr>
+<tr>
+<td>Correct peak force, wrong deformation mode</td>
+<td>Inspect video, contact fields and alternate equilibrium paths. Reject accidental agreement.</td>
+</tr>
+</tbody>
+</table></div>
+</div></article><article class="chapter" id="history"><a class="toplink" href="#top">↑ Index</a><div class="kicker">05 / Mullins &amp; time</div>
+<div class="guideJA" lang="ja" data-raw><h3>繰り返し軟化と時間依存性を別々に評価する</h3>
+<p><a href="history.html">繰り返し・時間依存性</a> で各系列を未負荷から開始し、複数のピークひずみと部分除荷を含めます。初回と再負荷の差を確認し、残留ひずみや回復も別に記録します。</p>
+<p>せん断緩和または等温 DMA から Prony 係数を求めます。平衡弾性率と時間単位をそろえ、実際の負荷、保持、除荷の順序と時間で統合した材料定義を検証します。</p>
+</div>
+<button type="button" class="guideJA outline" lang="ja" aria-controls="original-history" aria-expanded="false" data-raw>英語の全文を表示</button>
+<div class="guideText" id="original-history" lang="en"><h1>Separate loading history from loading speed</h1>
+<p>Use <a href="history.html">Cycles &amp; time</a> to assemble a candidate native Abaqus/Standard material. Choose one of five dense-rubber backbones, enable Mullins for stress softening, and add optional shear relaxation using either a ramp history or dynamic moduli. The two plots show separate identification experiments. The combined prediction comes from the FE analysis. The installed application also labels this combination as an Abaqus route.</p>
+<h2>What to measure</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Observable</th>
+<th>Test and fixture</th>
+<th>Decision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Virgin stiffness and lateral response</td>
+<td>Fresh specimens at the service temperature. Use the tension, planar, shear and low-friction compression fixtures in the test plan. Record relaxed observations at increasing amplitudes.</td>
+<td>Use the initial loading envelope. For each series retain the entire path including its first maximum. Preconditioned data alone cannot reveal virgin damage.</td>
+</tr>
+<tr>
+<td>Lower stress below a previous maximum</td>
+<td>Virgin loading, partial unload, full unload and reload. Use increasing maxima, for example 30%, 60% and 100% of the intended <strong>working amplitude</strong> within fixture limits. Include many readings below each maximum. Repeat on other specimens and reserve a different peak sequence for checking.</td>
+<td>Match elapsed time and temperature. Obtain relaxed readings on both branches using a documented relaxation criterion. Compare changes with rate and recovery time.</td>
+</tr>
+<tr>
+<td>Force decay at fixed local strain</td>
+<td>Bonded simple shear with optical local strain. Identify a small-amplitude linear regime by comparing at least two amplitudes. Include the measured ramp and hold through a stable plateau. Repeat at another rate.</td>
+<td>Separate force drift, grip motion, heating, damage and bulk effects. Extend window to resolve slow mechanisms or measure a separate equilibrium reference.</td>
+</tr>
+<tr>
+<td>Storage and loss versus frequency</td>
+<td>Isothermal shear DMA in the verified small-signal region. Record Hz, G′, G″ in MPa and fixture correction. Verify phase and inertia limits.</td>
+<td>Fit a common nonnegative spectrum. Do not interchange tensile E′ with G′. A standard Autograph test alone does not establish calibrated DMA capability.</td>
+</tr>
+<tr>
+<td>Residual gap, permanent set, loop area</td>
+<td>Remove force, observe the free shape over recovery time and repeat after a real dwell. Compare several rates.</td>
+<td>Persistent set, accumulating cycle damage or nonlinear rate effects may need another law. Mullins with a linear spectrum cannot reproduce all of them.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Use a different virgin specimen for each series ID. Reserve full specimens and histories for checking. The first pass should include repeated records at a common temperature with identical cure and surface conditions. Track cut-core, skin-on, compact and cellular material separately. Do not assign a solid EPDM law to a sponge layer based on polymer chemistry.</p>
+<h2>Cyclic fit</h2>
+<ol>
+<li>Load <a href="templates/equilibrium.csv">this layout</a> or try the <a href="abaqus_link/history/equilibrium.csv">synthetic example</a>. Use series, mode, role, time in seconds, signed engineering strain and nominal stress in MPa. Modes are tension, compression, shear, planar and biaxial. Compression uses negative strain and stress. Use one direction with unloading toward zero. Time must increase per series. Start unloaded and undeformed. Retain real chronology and identify relaxed readings before import. The cyclic fitter does not correct viscous lag automatically.</li>
+<li>Assign fit or check to entire series. Each newly reached absolute strain on a virgin path supplies a backbone point. Inspect noisy extrema and hold segments before use. The app fits the primary curve to the chosen energy law. It then recovers the <a href="https://docs.software.vt.edu/abaqusv2026/English/SIMACAEMATRefMap/simamat-c-mullins.htm">Ogden–Roxburgh parameters</a> from observations below past peak energy. At least six informative points spanning at least two sufficiently separated maxima are required. With one maximum, m and β cannot be separated.</li>
+<li>For isochoric energy W in MPa and its running maximum H, the nominal response is the virgin stress times η = 1 − erf[(H − W)/(m + βH)]/r. The search projects 1/r onto the stress residual for each trial m, β. It uses the original series scale and count to weight residuals, a logarithmic grid and bounded Nelder–Mead refinement from several starts. Bounds for m/Hmax are 10⁻⁶ to 10², for β 10⁻⁷ to 10², with 0 &lt; 1/r ≤ 0.999999. Zero limits are approximated. The <a href="https://docs.software.vt.edu/abaqusv2026/English/SIMACAEKEYRefMap/simakey-r-mullinseffect.htm">native keyword</a> takes r, m, β. A boundary fit or similar errors for widely differing values imply weak identification. Repeat fits by specimen or peak and check prediction variability.</li>
+<li>Verify the shape of each unload and reload, the recovered zero-force location and the rate trend. This ideal softening law retraces an equilibrium branch at a fixed maximum. A measured open loop can remain even after the peak is correct. Do not use the same unloading deficit to identify both damage and relaxation.</li>
+</ol>
+<h2>Viscoelastic fit</h2>
+<p>Select one source. The <a href="abaqus_link/history/relaxation.csv">relaxation demo</a> begins at rest with time_s,gamma,tau_MPa. Here tau_MPa is measured shear stress. The <a href="abaqus_link/history/dma.csv">DMA demo</a> uses Hz,storage_MPa,loss_MPa. Enter one to six increasing positive relaxation times in seconds. Choose only times supported by ramp, recording duration or frequency bandwidth. Compare several grids on an independent hold, including the actual assembly dwell. The current fixed-time spectrum estimates amplitudes. Automatic time-temperature superposition is open.</p>
+<p>For a linear ramp interval with z = Δt/τᵢ the shear memory updates as qᵢ ← exp(−z) qᵢ + Δγ [1−exp(−z)]/z. Shear stress is G∞ γ + Σ Gᵢ qᵢ. For dynamic tests set x = 2π f τᵢ. The storage modulus is G∞ + Σ Gᵢ x²/(1+x²) and loss modulus is Σ Gᵢ x/(1+x²). Equal absolute MPa residuals are used for storage and loss, so inspect small losses separately. The solver enumerates nonnegative active sets. It rejects unresolved systems and needs a positive plateau.</p>
+<p>The relative shear weights are Gᵢ/G₀, with G₀ = G∞ + Σ Gᵢ. The export assumes zero bulk relaxation and uses <strong>MODULI=LONG TERM</strong> on the <a href="https://docs.software.vt.edu/abaqusv2026/English/SIMACAEKEYRefMap/simakey-r-hyperelastic.htm">hyperelastic card</a> when time dependence is enabled. Mullins acts on the long-term response in this combination. The backbone determines the absolute shear modulus used by Abaqus. Relative terms rescale accordingly. The app flags more than 5% mismatch between the fitted equilibrium moduli as a screening aid. Reconcile any material mismatch against uncertainty. A measured finite bulk modulus must be checked under the actual confinement.</p>
+<p>Use a <a href="https://docs.software.vt.edu/abaqusv2026/English/SIMACAEMATRefMap/simamat-c-timevisco.htm">time-domain viscoelastic</a> analysis such as <a href="https://docs.software.vt.edu/abaqusv2026/English/SIMACAEKEYRefMap/simakey-r-visco.htm">Visco</a> in Standard with physical elapsed times. Use small increments during rapid changes. Halve them until changes in important force and shape outputs fall below the numerical budget. Preserve all state through assembly, dwell and pull-out. Validate another strain amplitude and service speed. If time constants or stress decay fractions depend on strain level, examine nonlinear networks before adding more linear terms.</p>
+<h2>What the solver reproduced</h2>
+<p>The <a href="abaqus_link/history/model.inp">three-cube shear test</a> uses <a href="abaqus_link/history/material.inp">fitted includes</a>. Its four steps are a 0.1 s ramp, 100 s hold, 0.1 s partial return and 100 s recovery. Full shear is 1 for the softening and combined specimens, 0.01 for the viscoelastic reference. All inputs are synthetic. The positive Z face can move in Z. This allows the hybrid element pressure to resolve while the prescribed displacements impose simple shear. Check the solver message file for zero pivots. The three independent cubes produce expected disconnected-region warnings.</p>
+<ul>
+<li>The Abaqus/Standard 2024 maximum absolute difference on 240 frames was below 0.000000046 MPa for the Mullins-only nominal stress versus an independent error-function calculation.</li>
+<li>The small-shear viscoelastic response stayed within 0.000000055 MPa of the linear ramp solution.</li>
+<li>Combined shear stress after the last hold was 0.1386393 MPa, within 0.0000019 MPa of the softened equilibrium limit. This verifies recovery toward equilibrium in this example. The combined transient has no independent finite-strain reference in this check.</li>
+</ul>
+<p>Review the <a href="audit/history_checks.csv">frame-by-frame results</a>. To reproduce, copy both input files to an empty local folder. From that folder run the following commands, replacing the project path if needed.</p>
+<pre><code class="language-powershell">abaqus job=history input=model.inp cpus=1 interactive
+abaqus python I:\GithubProjects\RUBBER_CALIB\tests\check_history.py history.odb checks.csv
+</code></pre>
+<p>For semi-crystalline plastics, reinforced stock, creep-dominated service or foams, retain a separate characterization plan. A forced fit to any of these three rubber cards can look accurate on one path and fail on the next.</p>
+</div></article><article class="chapter" id="metal"><a class="toplink" href="#top">↑ Index</a><div class="kicker">06 / Metal</div>
+<div class="guideJA" lang="ja" data-raw><h3>一様伸びの範囲から金属特性を求める</h3>
+<p><a href="metal.html">金属</a> で弾性のみ、または弾性と等方硬化を選びます。伸び計の軸ひずみ、荷重、初期断面積、必要に応じて横ひずみを入力します。弾性区間の残差と降伏開始の測定点を確認します。</p>
+<p>塑性表は真応力と真塑性ひずみで確認します。くびれ後の値は単純換算から除外し、反転負荷や異方性が重要な場合は別途検証します。</p>
+</div>
+<button type="button" class="guideJA outline" lang="ja" aria-controls="original-metal" aria-expanded="false" data-raw>英語の全文を表示</button>
+<div class="guideText" id="original-metal" lang="en"><h1>Metals for clips, carriers and housings</h1>
+<p>Use <a href="metal.html">Metal</a> for isotropic linear elasticity or a tabulated, rate-independent von Mises solid with isotropic hardening. Keep different grades, heat treatments, directions, thicknesses, forming states, strain rates and temperatures separate. A spring clip can dominate retention even if the rubber gives the correct CLD. Check metal springback on its own before assembling it with the seal.</p>
+<h2>Specimen and test</h2>
+<ol>
+<li>Follow the applicable <a href="https://store.astm.org/standards/e8_e8m">ASTM E8/E8M tensile method</a> or specified ISO 6892-1 procedure for geometry, machining, dimensions, test speed and valid fracture location. Use a flat reduced section for sheet and a suitable round coupon for bar when stock and force capacity permit. Avoid cutting heat, local cold work and edge notches. Inspect the gauge section and preserve production thickness for formed sheet. Mark rolling direction, specimen position and orientation.</li>
+<li>Calculate expected peak force from an upper estimate of tensile strength in MPa times original area in mm². A hypothetical 600 MPa sheet with 6 mm² section takes <strong>3,600 N</strong>, above 500 N. Evaluate that coupon on the 5 kN system only after checking the fixture and usable force interval. A 10 mm² section would require 6,000 N and exceeds the reported 5 kN machine rating. Include uncertainty, grip and load-cell limits. Select a permitted subsize coupon or a higher-capacity machine. Do not scale gauge geometry arbitrarily. Confirm the calibrated lower range too.</li>
+<li>Use aligned, rated metal grips suited to the stock, a calibrated local axial extensometer and a transverse extensometer or calibrated optical gauge. Select gauge resolution for the very small elastic strains. Check bending with opposite-face gauges, slippage, preload and machine compliance. Log raw force, extensions, timestamps and temperature. Use original area from multiple measured dimensions. Use a separate local gauge for modulus. Review <a href="https://store.astm.org/standards/e111">ASTM E111</a> for modulus and <a href="https://store.astm.org/standards/e132">E132</a> for lateral response.</li>
+<li>For an initial study take at least three independent coupons per condition and reserve another lot or run for a blind check. Screen 0°, 45° and 90° for rolled stock if direction matters. This is a proposed pilot, independent of standard sampling requirements. Monitor localization with a camera. Check unloading and residual shape with a separate bend or actual clip test. Reversal after plastic strain requires cyclic characterization.</li>
+</ol>
+<h2>From a test to a card</h2>
+<ul>
+<li>Import <a href="templates/metal.csv">engineering data</a> in fractions and MPa or <a href="templates/metal_force.csv">local extension and force</a> in mm and N. An optional transverse column gives lateral engineering strain, negative in ordinary tension. Start with verified zero stress and zero strains. Use a single increasing tensile branch. Supply the original area and gauge length for raw data. Select the verified upper elastic strain. The software uses a through-origin least-squares slope for E and the negative transverse slope for ν unless you supply values. Check the residual and sensitivity to window choice. It does not automatically repair a toe or claim standard-compliant modulus measurement.</li>
+<li>For elastic-only export, verify the peak load remains in the elastic regime in every load case. For plastic export, choose an actual recorded point near the physical onset of yield. The displayed 0.2% offset proof stress is a separate interpolated diagnostic. For round transitions, yield plateaus or noisy data, independently identify a defensible initial yield and hardening curve. A proof stress used as an approximation must be documented and validated on unload.</li>
+<li>For uniform tensile deformation and approximately constant plastic volume the conversion uses true stress σ ≈ S(1+e), total log strain ln(1+e) and plastic strain p = ln(1+e) − σ/E. Cut the data at the earlier of the user limit and the first global maximum load. Use optical localization to set an earlier cutoff where necessary. A peak search cannot diagnose early local necking. After localization the global gauge does not describe local strain. See <a href="https://docs.software.vt.edu/abaqusv2025/English/SIMACAEMATRefMap/simamat-c-damageoverview.htm">Abaqus damage and localization</a>.</li>
+<li>Abaqus expects the first yield stress at zero plastic strain. The app shows the first raw p, requires |p| ≤ 0.0001 in the engineering route as an internal screening choice, anchors that one point to zero and leaves subsequent p values unchanged. It rejects decreasing flow stress and repeated plastic strain. For separately identified results use <a href="templates/plastic.csv">plastic_strain,true_MPa</a> with E and ν supplied. The native <a href="https://docs.software.vt.edu/abaqusv2026/English/SIMACAEKEYRefMap/simakey-r-plastic.htm">plastic table</a> reverses that column order.</li>
+<li>Validate a single element and then the actual coupon with the same loading, gauge and force extraction. Check PEEQ against the supported range. A constant response after the final tabulated yield stress can mask missing data. <a href="https://docs.software.vt.edu/abaqusv2026/English/SIMACAEMATRefMap/simamat-c-metalplastic.htm">Classical metal plasticity</a> has limits for directional sheet, rate dependence and pressure-sensitive polymers. For reverse yielding or repeated clip insertion, obtain reversal data and evaluate <a href="https://docs.software.vt.edu/abaqusv2026/English/SIMACAEMATRefMap/simamat-c-hardening.htm">kinematic or combined hardening</a>. Those laws are outside the current fitter.</li>
+</ul>
+<h2>Verification</h2>
+<p>The <a href="abaqus_link/demo/metal.csv">synthetic tensile record</a> gives E = 200,000 MPa and ν = 0.30 using an elastic window through 0.001 and onset at 0.0012. The <a href="abaqus_link/demo/material.inp">native card</a> includes ten plastic points. The <a href="abaqus_link/demo/model.inp">two-cube deck</a> stretches a 1 mm C3D8 cube to 1% and compresses a separate 10 mm rubber cube. The disconnected-region warning is intentional. In Abaqus/Standard 2024 all <a href="audit/metal_checks.csv">160 metal readings</a> from 20 increments agreed with E × LE11 before yield or the piecewise flow stress at PEEQ within 0.00049 MPa. The test covers only the early portion of the table. Real alloy accuracy and forming history require physical evidence.</p>
+</div></article><article class="chapter" id="link"><a class="toplink" href="#top">↑ Index</a><div class="kicker">07 / CLD &amp; shape</div>
+<div class="guideJA" lang="ja" data-raw><h3>同じ変位で荷重と変形形状を照合する</h3>
+<p><a href="correlate.html">CLD・形状</a> で試験と Abaqus の座標系、変位原点、反力の向きを合わせます。全荷重は N、単位長さ当たりは N/mm を使い、後者では試験と解析それぞれの負荷長さを入力します。</p>
+<p>荷重と形状の許容値を事前に決めます。順位と合わせてマーカーの局所誤差、折れ方向、ピーク位置を確認します。<a href="index.html#forces">部品荷重</a> で挿入、保持、引抜きの波形を比較できます。</p>
+</div>
+<button type="button" class="guideJA outline" lang="ja" aria-controls="original-link" aria-expanded="false" data-raw>英語の全文を表示</button>
+<div class="guideText" id="original-link" lang="en"><h1>Abaqus link for CLD and deformation shape</h1>
+<p><strong>Use one physical coordinate system, one loading history and two separate error limits.</strong> CLD means compression load–deflection here. Use total force in N for a part or force per loaded length in N/mm for a uniform profile. N/mm for the latter is force divided by length along the extrusion. The slope of load versus closure has different meaning.</p>
+<p>Open <a href="correlate.html">CLD &amp; shape</a> to inspect the solved example. Select Penalty and Direct and change the deflection under Tracked shape. No license is needed to replay results. Running new analyses requires licensed Abaqus and a suitable local model. The app stays offline. A local script bridges the browser and the solver.</p>
+<h2>Interpret weatherstrip compression</h2>
+<p>For a flat tool moving normal to its face, the surface pressure acts in the closing direction. Tangential traction has no direct component along that normal. Friction can still change the measured normal force by changing slip, bending and fold sequence. For an inclined or curved tool, project both normal and tangential tractions onto the closing axis. Compare the signed work-conjugate tool reaction with the measured axis and convert resistance to the same sign in both histories. A force difference between frictionless and frictional runs is a sensitivity result.</p>
+<ol>
+<li>Reproduce the carrier, wall thickness and assembly state. Include large deformation, opposing wall contact and the actual closing path. Reproduce venting and speed if air may be trapped. Check <a href="#tests">the weatherstrip test plan</a>.</li>
+<li>Compare tool reaction RF and local closure, then contact footprint and fold onset at common gaps. Plot CPRESS, frictional CSHEAR components and CSLIP on the relevant contact pair. Inspect sticking as well as sliding. The <a href="https://docs.software.vt.edu/abaqusv2026/English/SIMACAEITNRefMap/simaitn-c-contactdiagnostics.htm">Abaqus/Standard contact diagnostics</a> show the distinction. Verify the output names for the formulation and installed release.</li>
+<li>At the crest, shoulder and root, sample stress S and logarithmic strain LE at integration points on both sides of the wall. Use local wall-tangent and through-thickness directions at the deformed location. Compare the tangential normal stress and strain through the thickness and the tangent–normal shear stress. A strong strain gradient supports bending. A global S12 contour can mix rotated normal stresses with shear. Check mesh convergence through the wall. Contact shear and internal shear are separate quantities.</li>
+<li>Change one input at a time, starting with wall thickness within tolerance, support compliance and measured friction bounds. Compare force, marker motion and contact sequence, including self-contact. Match a second specimen or condition with the final parameters held fixed. The CLD comparison tool reads loads and marker coordinates. Inspect the stress and contact fields separately in the ODB.</li>
+</ol>
+<h2>1. Make the bench result reproducible</h2>
+<ol>
+<li>Define the response in advance. Specify load direction, datum, preload, target installed gap, speed, conditioning, rest time, temperature, lubricant, production lot and number of prior cycles. Separate virgin assembly, stabilized cycles and pull-out after dwell. Record the entire history. Choose total force for short, nonuniform or end-dominated parts. If using N/mm, verify force scales with loaded length on two or more lengths. Record clamp engagement and free ends.</li>
+<li>Select the 500 N or 5 kN Autograph using the <a href="guide.html#load-range">range check</a> on total measured N before normalization. Include fixture loads and check the lowest useful force. Measure the separation between both tools with local displacement gauges or calibrated optical targets. Check parallelism under load. A rigid blank trace can quantify load-train compliance. When only crosshead readings are available, correct with the blank at matching force and orientation and verify against local measurements. Do not subtract compliance twice. Reproduce seating and the corresponding gap in the FE model. Keep offsets traceable. Never shift curves until their peaks line up.</li>
+<li>Photograph or scan the unloaded geometry with fixturing datums. Measure thickness, radii, initial clearance, free curvature, support compliance, coating, carrier and local gaps. Record as-fitted geometry before moving the tool. Use a side camera perpendicular to the measured plane with distortion and scale calibration in that plane. Use stereo DIC or another 3D method where motion leaves the plane. A cut end can deform differently from an interior section.</li>
+<li>Track identifiable material points around walls, hinges, lips, crests and contact transitions. Avoid applying marks inside a friction interface. Include multiple non-collinear points and stationary fixture references to quantify drift. Use a fixed transform from unloaded tool datums for all frames. Save measured positions in mm, including any motion of a moving support. Do not align each deformed shape independently. A silhouette is a geometric boundary, and its material point can change in contact. The current tool scores corresponding landmarks. It does not automatically register photographs or match unrelated contours.</li>
+<li>Record continuous force and local closure with a common timing trigger. A suggested imaging pilot is 0%, 25%, 50%, 75%, 100% of working closure plus frames just before and after every fold, snap or first contact. Compare at matching elapsed time too when rates matter. Use replicate parts to establish measurement spread. Reserve a separate part, rate or lot as a blind validation case before ranking.</li>
+</ol>
+<h2>2. Build and exchange the data</h2>
+<p>Use <a href="templates/trace.csv">machine trace</a> and <a href="templates/camera.csv">camera</a> templates for one strictly increasing branch. Under <strong>Build test CSV from camera and machine</strong>, provide the measured time offset such that machine time = camera time + offset. The page interpolates force and closure to marker times, retains intervening machine samples and downloads a merged file. Both clocks must have consistent scale and all frames must be within range. An optional z_mm column enables 3D. Measure clock drift independently.</p>
+<p>Alternatively use the <a href="templates/shape.csv">2D</a> or <a href="templates/shape3d.csv">3D</a> layout directly. The following numbers illustrate the layout only.</p>
+<pre><code class="language-csv">deflection_mm,force_N,point,x_mm,y_mm
+0,0,LIP,4,10
+0,0,WALL,8,4
+0.5,12,-,-,-
+1,25,LIP,4.2,9
+1,25,WALL,8.3,3.8
+</code></pre>
+<p>Use mm and <strong>total N</strong> in both files. Repeat the identical force for every marker at one closure. Use a dash for each point field on force-only stations. Match marker IDs exactly. Input limit is 50,000 rows per file. Use a consistent fixed registration and representative marker set across the test. Split unloading, holds and repeated closure into separate histories. For time or reversal phases use <a href="index.html#forces">Part forces</a> with paired values on a common independent variable and inspect the full ODB. This extractor covers monotonic tool travel only.</p>
+<h2>3. Choose the model from the geometry and experiment</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Starting setup in Abaqus/Standard</th>
+<th>Check before accepting</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Long uniform extrusion</td>
+<td>Test a plane-strain slice, CPE4H for dense nearly incompressible rubber, defined out-of-plane thickness.</td>
+<td>Compare against a finite 3D length and measured end effects. Use generalized plane strain or 3D if axial strain matters.</td>
+</tr>
+<tr>
+<td>General assembly</td>
+<td>3D, measured shape, large deformation on. Try C3D8H in compact rubber where meshing permits. Use axisymmetry only for truly axisymmetric response.</td>
+<td>Compare mesh and formulation near folds, tight radii and contact. Use full geometry when symmetry could hide a buckling mode.</td>
+</tr>
+<tr>
+<td>Sponge, dense surface, voids</td>
+<td>Distinguish a hollow solid profile from cellular rubber. Measure density, transverse strain and volume change. Use measured pressure response and an appropriate compressible model for foam.</td>
+<td>A free cavity, trapped gas and vented hollow profile are different boundary conditions. Model a separate skin only when thickness and behavior are supported by the surface study. Hyperfoam fitting is still open.</td>
+</tr>
+<tr>
+<td>Metal reinforcement</td>
+<td>Separate section and real thickness. Use an elastic or plastic <a href="metal.html">metal include</a>. Account for forming state and prestrain.</td>
+<td>Check clip-only load, bending, springback and attachment compliance before the assembly. Verify bond, sliding or separation at the actual interface.</td>
+</tr>
+<tr>
+<td>Tools and fixtures</td>
+<td>Rigid reference points when stiffness is justified. Otherwise include compliance. Displacement control, actual alignments and restraints, NLGEOM on.</td>
+<td>Check reaction balance, rotation, attachment seating, free slip and measured tool gap. A rigid tie across a sliding contact can overstate CLD.</td>
+</tr>
+<tr>
+<td>Contact</td>
+<td>Finite sliding, surface-to-surface where appropriate, hard normal response and separation. Add self-contact where lips can meet. Use measured substrate, lubrication, pressure, speed and dwell effects for tangential response.</td>
+<td>Inspect CPRESS, COPEN, slip, stick and onset. Compare default penalty with an appropriate stricter constraint. Check penetration and overconstraints. A tighter method can be harder to converge.</td>
+</tr>
+<tr>
+<td>Step and history</td>
+<td>Static, General for a rate-independent loading branch. Use Visco with real physical seconds for time dependence. Carry assembly state through dwell and removal.</td>
+<td>Monitor ALLIE, ALLSD, ALLAE and contact behavior. If dynamics are needed, check kinetic energy, inertia and rate distortion. Do not use numerical damping to calibrate a physical loss.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Reference the Abaqus guidance on <a href="https://docs.software.vt.edu/abaqusv2026/English/SIMACAEMATRefMap/simamat-c-hyperelastic.htm">nearly incompressible rubber</a>, <a href="https://docs.software.vt.edu/abaqusv2026/English/SIMACAEITNRefMap/simaitn-c-contactpairform.htm">contact formulation</a>, <a href="https://docs.software.vt.edu/abaqusv2026/English/SIMACAEITNRefMap/simaitn-c-contactconstraints.htm">constraint enforcement</a> and <a href="https://docs.software.vt.edu/abaqusv2026/English/SIMACAEITNRefMap/simaitn-c-friction.htm">friction</a>. The cited web manuals may be newer than the installed solver. The examples here were solved in 2024.</p>
+<h2>4. Connect the material and the model</h2>
+<ol>
+<li>Export a selected <a href="index.html">rubber</a>, <a href="history.html">history</a> or <a href="metal.html">metal</a> card. Keep an immutable original. Assemble approved cards for distinct materials in <a href="materials.html">Library</a> and save one material.inp with unique material names. Check that each section references the exact material name. The demonstration prefix DEMO_ flags synthetic cards. Use consistent mm, N, MPa and s throughout.</li>
+<li>In CAE name the driving platen reference point set RC_LOAD. Use the constrained motion DOF, normally negative global Y for closing. Optional RC_BASE is the lower tool RP. Use a set of driven nodes only if they share the same prescribed translation. Never include both a coupled face and its controlling RP. Make RC_TRACK a set of the part nodes corresponding to the measured landmarks. Record a <a href="templates/markers.csv">mapping file</a> of instance,node,point from each mesh. The <a href="abaqus_link/contact/points.csv">assembly example</a> illustrates this. Keep the physical points fixed through remeshing.</li>
+<li>Name the continuous closing step CLOSE. Request <a href="https://docs.software.vt.edu/abaqusv2026/English/SIMACAEOUTRefMap/simaout-c-dboutput-nodaloutput.htm">nodal field output</a> U and RF at every increment for relevant sets, including the start and end. Use global untransformed components. The simple example requests the entire model. Scope these requests for large jobs. Also request material and contact diagnostics. Check initial, final and intermediate frames.</li>
+<li>Use Job → Write Input. In a working copy of the standalone input replace the selected material definition blocks with one model-level include after the assembly and before the first step. Preserve unrelated interactions, sections, amplitudes and other materials. A subsequent CAE write can overwrite manual changes. Keep the edited deck as the run source or automate the same change in the CAE model.</li>
+</ol>
+<pre><code class="language-text">*INCLUDE, INPUT=material.inp
+</code></pre>
+<p>Within the applicable step request at minimum the following fields.</p>
+<pre><code class="language-text">*OUTPUT, FIELD, FREQUENCY=1
+*NODE OUTPUT
+U, RF
+</code></pre>
+<ol start="5">
+<li>Run a trusted local deck with <a href="abaqus_link/run.py">run.py</a> from the project root, with ordinary Python 3 and the Abaqus launcher on PATH. Use a fresh output folder per job. The runner stages the deck, material, mapping and extractor, records hashes and options, checks completion, invokes Abaqus Python, and creates candidate.csv. Other external files or subroutines need a separately managed job. The example below is self-contained.</li>
+</ol>
+<pre><code class="language-powershell">python abaqus_link/run.py abaqus_link/contact/assembly.inp abaqus_link/contact/material.inp runs/first --step CLOSE --base PAD-1:RC_BASE --track PAD-1:RC_TRACK --map abaqus_link/contact/points.csv
+</code></pre>
+<p>For an already completed ODB, run the <a href="abaqus_link/extract.py">read-only extractor</a> with the matching Abaqus release. The following example assumes ordinary named sets. Change them to match the model.</p>
+<pre><code class="language-powershell">abaqus python abaqus_link/extract.py part.odb candidate.csv --step CLOSE --axis 2 --sign -1 --load RC_LOAD --base RC_BASE --track RC_TRACK --map points.csv --plane xy
+</code></pre>
+<p>The bridge uses d = sign × (mean Utool − mean Ubase), F = sign × Σ RFtool. Omit the base only if fixed. Choose global axis 1, 2 or 3 and sign +1 or −1 so closure and resisting reaction have the intended signs. No automatic force or gap shift occurs. Displacements include earlier steps. Verify a hand-read frame before ranking. Positions are original nodal coordinates plus displacement. Choices xy, xz and yz project onto the first and second output columns, with xyz retaining all three. Default IDs P followed by node label work for the examples. Assembly set names take precedence. Use INSTANCE:SET to disambiguate. The bridge assumes Cartesian translations, stationary global axes and a completed time-domain step. Rotating tools, applied-force control, local coordinate systems, offsets of shell surfaces, axisymmetric interpretation or drives at an angle require a reviewed transformation or another extraction.</p>
+<h2>5. Compare and reduce error</h2>
+<p>Select one measured CSV and one or more exported candidates. Keep geometry definitions, coordinate registration, units, output intervals, symmetry convention and load history consistent. The page supports two conventions.</p>
+<ul>
+<li>For full parts, use <strong>N</strong> and multiply the FE reaction by any missing symmetry factor. A half-width model may need 2. Symmetry must reproduce the actual mode. An axisymmetric reaction already representing a full revolution must not be multiplied by 2π again.</li>
+<li>For uniform profiles use <strong>N/mm</strong>. Divide measured total force by physical loaded length. Divide simulated reaction times the selected multiplier by represented model length. Example, 250 N over 100 mm and 1.25 N for a half-width 1 mm slice with multiplier 2 both give 2.5 N/mm. A symmetry cut along length must not be counted in both the effective length and multiplier. Never divide marker coordinates or deflection by length.</li>
+</ul>
+<p>The tool integrates squared force differences over the common test stroke on the union of both piecewise-linear grids. It reports absolute RMS, RMS divided by measured peak, peak force and shift, force at target closure, and maximum local force error. It rejects missing range coverage except for a 10⁻⁶ × max(1, final closure in mm) numerical endpoint allowance. Shape is the square root of the mean over loaded stations of the mean squared Euclidean distances of matched markers at that station. The first station is reserved for registration and excluded from loaded RMS. Include an unloaded baseline. The worst marker includes that baseline. All dimensions are scored even when plotting a 2D projection. Inspect missing points and sampling changes.</p>
+<p><strong>Candidate score</strong> = max(force RMS / force tolerance, shape RMS / shape tolerance). A result ≤ 1 meets both RMS targets. It can still fail on peak position, contact order, residual shape, a wrong fold or local leakage path. Set separate functional limits for those. Define tolerances in physical units from requirements and measured repeatability before ranking. Synthetic example thresholds are illustrative. If measurement scatter is comparable to the allowed error, improve the experiment before fitting more parameters.</p>
+<h3>Diagnostic sequence</h3>
+<ol>
+<li>Check scaling, sign, contact onset and unloaded marker positions. A constant horizontal offset suggests the gap or preload. A proportional force-only error suggests unit thickness, length, symmetry or stiffness.</li>
+<li>Run coarse, intermediate and refined meshes with fixed geometry and material. Concentrate elements through thin walls, curved hinges and contact bands. Refine time increments independently. Compare successive CLD and marker changes at the same stations. A suggested numerical allocation is below 10% of each allowed RMS and local error for two successive refinements. Check the fold and contact pattern on every run. This is an engineering budget, not a solver requirement.</li>
+<li>If shape is wrong, check constraints, friction, geometric tolerances, local buckling, self-contact, fixture compliance and anisotropy. If shape matches but high compression is stiff, check confinement, bulk response, trapped air, wall thickness and pressure-dependent friction. If speed or dwell matters, validate the time spectrum and thermal conditions. If cycles matter, test virgin versus softened response and permanent set.</li>
+<li>Compare parameter perturbations within measured uncertainty. Keep independently measured properties fixed when possible. If two parameters change force and markers in the same way, add a discriminating experiment such as lubricated versus service contact, a different confinement or an independent relaxation test. Freeze the winning parameters and run the blind physical cases without retuning.</li>
+</ol>
+<h2>6. Reproduce the comparison or run a bounded study</h2>
+<p>Use Node.js 20+ for the optional <a href="abaqus_link/study.js">study script</a>. The first command replays stored results. The second stages a numerical scan for inspection. The third launches three Abaqus jobs using a licensed installation. Run each in a fresh folder. Review all decks and parameter bounds before enabling solver runs. Reopen the resulting comparison.json on the CLD page.</p>
+<pre><code class="language-powershell">node abaqus_link/study.js abaqus_link/contact/replay.json runs/replay
+node abaqus_link/study.js abaqus_link/contact/scan.json runs/preview
+node abaqus_link/study.js abaqus_link/contact/scan.json runs/scan --solve
+</code></pre>
+<p>Copy <a href="abaqus_link/contact/scan.json">scan.json</a> and the <a href="abaqus_link/contact/neo.template">material template</a> to define a study. Paths are relative to the settings file. Replace marks like {{C10}} with bounded trial values through the parameters object. Either a deck or material can be parameterized. The <a href="abaqus_link/contact/study.json">paired contact settings</a> demonstrate using distinct decks. Keep numerical convergence studies separate from material identification. This finite search finds the best supplied candidate. It does not establish a global optimum.</p>
+<h3>Evidence from the installed solver</h3>
+<p>The <a href="abaqus_link/contact/reference.csv">analytical strip</a> is a frictionless half-width block in plane strain, 5 mm wide by 5 mm high by 1 mm thick. Its bottom can slide laterally. A rigid flat punch closes 1.5 mm. For axial stretch λ = 1 − d/5 and G = 1 MPa, the ideal width is 5/λ and positive force is 5G(λ⁻³ − λ). Both 25-element decks use CPE4H, the same material, 21 frames and six markers. The default contact pair used penalty enforcement and the solver switched to state tracking for the analytical rigid surface. The direct deck explicitly selects state tracking.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Abaqus 2024 result</th>
+<th style="text-align:right">End force, N</th>
+<th style="text-align:right">CLD RMS, N</th>
+<th style="text-align:right">Shape RMS, mm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Analytical</td>
+<td style="text-align:right">11.077259</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td><a href="audit/contact.csv">Default penalty</a></td>
+<td style="text-align:right">11.008021</td>
+<td style="text-align:right">0.028120</td>
+<td style="text-align:right">0.005329</td>
+</tr>
+<tr>
+<td><a href="audit/direct.csv">Direct enforcement</a></td>
+<td style="text-align:right">11.077259</td>
+<td style="text-align:right">0.000000194</td>
+<td style="text-align:right">0.000000138</td>
+</tr>
+</tbody>
+</table></div>
+<p>The <a href="abaqus_link/contact/assembly.inp">assembly and mapped-node variant</a> produced identical extracted data to the direct deck. An independent <a href="audit/cube.csv">3D cube</a> using a driven face and lower set gave 0.0000174 N CLD RMS. The <a href="audit/scan.csv">three-candidate study</a> recovered the generating C10 of 0.50 MPa among 0.48, 0.50 and 0.52. Each produced essentially the same shape. The local study <a href="audit/scan.json">can be reopened</a> in the browser. These extremely small errors describe idealized solver checks. They do not predict production accuracy or establish direct enforcement as universally preferable.</p>
+</div></article><article class="chapter" id="audit"><a class="toplink" href="#top">↑ Index</a><div class="kicker">08 / Feature audit</div>
+<div class="guideJA" lang="ja" data-raw><h3>対応範囲と検証記録を確認する</h3>
+<p><a href="coverage.html">機能対応表</a> で元の英語の機能名、分類、対応状況を検索します。「一部対応」の項目は、説明欄で対象となるモデル、入力形式、制限を確認してください。</p>
+<p>v0.8 では、独立した数値計算で 675 組の応力・エネルギーと 15 件の既知パラメータの復元を検証しました。Abaqus/Standard 2024 によるゴムの反力検証 25 件の最大相対誤差は 0.00148% 未満でした。これは単一要素での結果です。実製品の CLD、挿入力、保持力に対する予測精度は未検証です。</p>
+<p>同梱の検証結果は対象と条件を限定したものです。実製品への採用時は、材料ロット、試験条件、境界条件と独立した検証結果をあわせて記録してください。</p>
+</div>
+<button type="button" class="guideJA outline" lang="ja" aria-controls="original-audit" aria-expanded="false" data-raw>英語の全文を表示</button>
+<div class="guideText" id="original-audit" lang="en"><h1>Installed MCalibration audit</h1>
+<p><strong>13 December 2026 · Windows · functional inspection.</strong> Windows' installation record says MCalibration <strong>6.7.1</strong>. The executable launched from <code>C:\Program Files\PolymerFEM\MCalibration</code> reports <strong>6.6.0</strong>, built 9 May 2022. The labels below refer to the observed runtime. PolyUMod 6.4.2 is listed separately. No executable was modified. Only system examples and library entries were used. Personal calibration projects were left unopened.</p>
+<h2>What the running program exposes</h2>
+<p>The <a href="coverage.html">searchable feature map</a> records each observed item. I reopened the installed selector and checked the Abaqus group. Hyperelastic–Mullins and Hyperelastic–Viscoelastic each display M and AB. The combined Hyperelastic–Mullins–Viscoelastic route displays AB only. The independent app follows the latter division by running the coupled history in Abaqus. It has no vendor solver inside the browser.</p>
+<p><strong>v0.3 coverage.</strong> Of the 117 commands, 86 have a partial in-house counterpart, 27 are open and four are vendor-specific. Of 111 selector entries, eight have some independent implementation, including the generic Abaqus template route and the limited eight-chain reference. The other 103 include unimplemented laws, external solver adapters and database presets. These counts classify the observed interface. They cannot measure the fraction of the original program reproduced. Examples of substantial gaps are Hyperfoam, parallel rheological networks, combined cyclic metal hardening, nonlinear creep, fatigue, user-defined constitutive routines and automatic experimental design. The <a href="records.html">numeric editor</a> and <a href="materials.html">material library</a> store independent formats.</p>
+<ul>
+<li><a href="audit/commands.csv">117 commands in nine top-level menus</a>. The inventory records the command, current counterpart or gap, and test status. Further options within dialogs and model combinations can add behavior.</li>
+<li><a href="audit/models.csv">111 selector entries across eight groups</a>, including 21 database presets, 21 PolyUMod entries, 33 Abaqus entries, 14 Ansys, 10 COMSOL, 7 LS-DYNA, 2 Marc and 3 Radioss entries. These include wrappers, submenus and templates. M, AB, AN, LS, CO, MA and RA mean the internal evaluator, Abaqus, Ansys, LS-DYNA, COMSOL, Marc and Radioss respectively. A label is an advertised route and does not verify an installation.</li>
+<li>Five major workspaces or entry points cover recent files, extraction, data, calibration and the material library. The Extract button was observed. Its full workflow remains untested. Other controls include units, user-defined bounds and optimization flags, conditioning cycles, direction and temperature dependence, output logs, progress, comments and calibrated model history.</li>
+<li>Windows exposes all four installed examples as XML projects. Formats 4.0.0 and 6.0.0 occur in those examples, independently of the application version. Four library files are XML, two use older whitespace tables. The reader inspected all ten files and retained source parameter names and flags. Some data live in original arrays. Compressed arrays, all vendor metadata, edited histories and proprietary model execution are not reproduced.</li>
+</ul>
+<h3>Load-case coverage</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Type observed</th>
+<th>Current replacement and limitation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stress–strain history</td>
+<td>Reads plain project arrays and fits one monotonic branch per CSV series. Complete time histories remain available for export.</td>
+</tr>
+<tr>
+<td>Virtual segments</td>
+<td>Virtual loading on explicit strain histories for five dense rubber laws. No stress control or segment builder.</td>
+</tr>
+<tr>
+<td>Dynamic storage and loss moduli</td>
+<td><a href="history.html">Isothermal shear DMA</a>, fixed-time spectrum. Temperature shifting remains open.</td>
+</tr>
+<tr>
+<td>General external inverse problem</td>
+<td>Compares paired force curves or multiple supplied cases with tracked shape. Generic solver control remains open.</td>
+</tr>
+<tr>
+<td>Abaqus external inverse problem</td>
+<td><a href="#link">Native cards, job runner, ODB fields and bounded search</a> for monotone branches. Adaptive inverse fitting remains open.</td>
+</tr>
+<tr>
+<td>Creep</td>
+<td>Requires a load-controlled history integrator and creep-specific validation.</td>
+</tr>
+<tr>
+<td>Stress relaxation</td>
+<td>Prescribed small shear histories with finite ramps. <a href="#history">Mullins and viscoelasticity</a> are identified sequentially. Abaqus runs the coupled history. Simultaneous transient fitting remains open.</td>
+</tr>
+<tr>
+<td>Permanent set</td>
+<td>Protocol defined. Plastic or evolving-reference response remains open.</td>
+</tr>
+<tr>
+<td>Poisson ratio</td>
+<td>Measured elastic transverse strain in <a href="metal.html">Metal</a>. Incompressible rubber conversion assumes volume conservation.</td>
+</tr>
+<tr>
+<td>Young's modulus</td>
+<td>Tensile elastic window and original shear fit. Directional and temperature-dependent modulus fitting remain open.</td>
+</tr>
+<tr>
+<td>Ball drop</td>
+<td>Needs dynamic contact, inertia and rebound validation.</td>
+</tr>
+<tr>
+<td>Compression with friction</td>
+<td>Includes a friction reduction and force comparison. No inverse puck solver.</td>
+</tr>
+<tr>
+<td>Dogbone tension</td>
+<td>Uses local gauge strain and area. No full-field inverse shoulder or necking analysis.</td>
+</tr>
+<tr>
+<td>Fatigue</td>
+<td>Needs independent fatigue data, a damage law and cycle-count validation.</td>
+</tr>
+<tr>
+<td>Graph data</td>
+<td>Series and candidate overlays, residuals, custom colors, line styles, markers, numeric axes, zoom, legend controls, PNG output and browser printing. Manual digitizing and full report editing remain open.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The original showed CMA-ES and weighted NMAD as the current settings. The replacement uses different optimizers, fit weights and branch handling. Its independent test results apply only to the documented paths. The inventory is a working record of coverage. It does not certify the commercial features.</p>
+<h2>A reproducible finding</h2>
+<p>I ran <strong>Run Once</strong> on the supplied chloroprene <code>example_01.mcal</code> without recalibration. I read <a href="audit/example01_prediction.csv">the 235 displayed predicted points</a> from the results table. The stored time and log strain match all displayed rows. The true-stress RMS difference between the program and the experiment is <strong>0.065343 MPa</strong>. This is a chloroprene example, unrelated to any production EPDM grade.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Computation on the same predictions</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>100 × Σ abs(error) / Σ abs(measured)</td>
+<td>14.337276%, matching the file's saved 14.3373</td>
+</tr>
+<tr>
+<td>100 × Σ abs(error) / Σ abs(predicted)</td>
+<td>13.923481%, matching the runtime's 13.9235</td>
+</tr>
+<tr>
+<td>Largest true-stress difference between independent incompressible eight-chain theory and MCalibration</td>
+<td>0.00005904 MPa, about 0.008% of peak predicted magnitude</td>
+</tr>
+</tbody>
+</table></div>
+<p>The two numerical matches support a normalization explanation for this example. They cannot establish the exact historical algorithm, weight rules for multiple load cases or a defect in either version. Dividing by the model response changes the scale as parameters change. Retain dimensional residuals and a fixed test-based denominator when comparing tools.</p>
+<p><strong>Independent mechanics check.</strong> With axial stretch λ = exp(log strain), chain stretch c = √[(λ² + 2/λ)/3], the reference true stress was μ(λ² − 1/λ) × L⁻¹(c/λL) / [c L⁻¹(1/λL)]. L(z) = coth(z) − 1/z was inverted numerically. This is a normalized incompressible <a href="https://royalsocietypublishing.org/doi/pdf/10.1098/rspa.2012.0461#page=4">eight-chain formulation</a>. It uses μ = 0.376842 MPa and λL = 5 from the example. The vendor file also specifies finite bulk stiffness, which the reference omits. The small discrepancy is plausible, with its cause unresolved. Agreement on this path says nothing about unloading hysteresis, other materials or other laws.</p>
+<h2>Regression checks</h2>
+<p>From the project directory run <code>node tests/verify.js</code> and <code>node tests/lab.js</code>. The first checks five models against independently differentiated energies across five modes, parameter recovery, holdout isolation, singular-data handling, keyword field counts and force scoring. The second checks conversion, a constructed Prony history, paired effects, friction, and the reference above when the original example is present. Pass an alternate path to the example as the first argument if needed.</p>
+<p>The local 2024 <code>rubberfit_yeoh.inp</code> benchmark contains 23 tension, 16 biaxial and 13 planar points. Passing its path to <code>node tests/verify.js</code> exercises all five fits. The series-normalized training errors here were 13.82% Neo-Hooke, 12.82% Mooney–Rivlin, 4.74% Yeoh, 4.54% two-term Ogden and 5.28% Arruda–Boyce. No points were held out for this software check. These values come from the new fitter. No Abaqus solver job was run for this check.</p>
+<h3>Actual Abaqus/Standard 2024 check</h3>
+<p>I ran a separate <a href="audit/rc_verify.inp">25-cube job</a> in the local solver using known synthetic coefficients written through the app's exporter. The 25 disconnected regions are intentional. Each unit cube uses one C3D8H element and a 1 mm² reference face. I summed the four nodal RF1 values on each loaded face, compared them with the independently evaluated nominal forces and obtained <a href="audit/reaction_checks.csv">25 passing checks</a> at a 0.05% tolerance. The largest absolute relative error was <strong>0.001474% or less</strong>, for two-term Ogden in equal biaxial tension.</p>
+<p>Each of five laws had one end point per path. The imposed nominal strains were +0.60 in tension, −0.30 in compression, +0.50 in planar tension, +0.30 per biaxial axis and 0.45 shear. The cases exercise sign, initial area, boundary conditions, coefficient order and the incompressible limit. To reproduce, use the commands at the top of <a href="tests/abaqus.js">the job generator</a> in a new scratch directory with a licensed Abaqus installation.</p>
+<p><strong>Open validation.</strong> Check more strains, measured finite bulk stiffness, tangent, energy, volume change, stability and time-step sensitivity before part prediction. The commercial models and remaining features need their own reference cases. A small difference on one test cannot validate another material class.</p>
+<h3>Additional verification in v0.3</h3>
+<p>See the <a href="#metal">metal reduction and validation</a>, <a href="#history">cyclic and time-response tests</a> and <a href="#link">Abaqus workflow</a>. The force and shape records come from actual Abaqus/Standard 2024 solutions of synthetic problems. These checks evaluate the independent implementation. They do not imply that every MCalibration command, preset or constitutive model has been verified.</p>
+<h2>Rubber Calib 0.8 verification</h2>
+<p>13 December 2026 · Windows x64 · Abaqus/Standard 2024 · MPa, N, mm, s</p>
+<p><strong>Scope.</strong> These checks exercise the implemented equations, parameter fitting and example exports. They do not establish that a law is appropriate for your compound, or that a production seal will match a specified CLD or retention force. The <a href="coverage.html">feature map</a> lists the implemented subset of MCalibration.</p>
+<h2>Numerical checks</h2>
+<p>Run <code>python tests/reference.py</code> from the source package with Python, NumPy, SciPy and Node.js available. Seed 24218 fixes the noisy examples. The script calls the same JavaScript modules that the executable embeds. It computes reference values separately in Python.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Result for this build</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Five incompressible energies and nominal stresses over tension, compression, planar tension, equibiaxial tension and simple shear</td>
+<td>675 pairs. Complex-step energy derivatives gave a maximum stress difference of 1.56 × 10⁻¹⁵ MPa or less. Maximum energy density difference was below 9 × 10⁻¹⁶ MPa.</td>
+</tr>
+<tr>
+<td>Scaled least squares</td>
+<td>1–7 columns matched NumPy. Linearly dependent columns rejected.</td>
+</tr>
+<tr>
+<td>Parameter recovery</td>
+<td>15 noiseless datasets including eight two-term Ogden cases. Every coefficient met the tolerance of 10⁻⁸ plus 2 × 10⁻⁶ times its reference magnitude.</td>
+</tr>
+<tr>
+<td>Noisy fits</td>
+<td>Across five laws the largest weighted residual norm difference from SciPy least_squares initialized at the generating parameters was below 4 × 10⁻¹⁷. This is a local cross-check.</td>
+</tr>
+<tr>
+<td>Mullins softening</td>
+<td>101 error-function comparisons and three synthetic multi-peak recovery tests passed. Worst fitted stress RMSE below 9 × 10⁻¹³ MPa.</td>
+</tr>
+<tr>
+<td>Shear viscoelasticity</td>
+<td>Six fixed relaxation times. Independent ramp integration and complex dynamic moduli with SciPy nonnegative least squares. Maximum modulus difference below 1.3 × 10⁻¹⁵ MPa.</td>
+</tr>
+<tr>
+<td>Other calculations</td>
+<td>29 eight-chain stresses checked by independent root finding. Hydrostatic slope, D₁, elastic modulus, Poisson ratio, tensile hardening and peak cutoff checked on generated data.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The stress convention follows the <a href="https://docs.software.vt.edu/abaqusv2025/English/SIMACAEMATRefMap/simamat-c-hyperelastic.htm">Abaqus hyperelastic definitions</a>. The <a href="https://abaqus.uclouvain.be/English/SIMACAEMATRefMap/simamat-c-mullins.htm">Mullins law</a> and <a href="https://docs.software.vt.edu/abaqusv2026/English/SIMACAEMATRefMap/simamat-c-timevisco.htm">time-domain viscoelasticity</a> use separate identification tests. The uniform tensile conversion uses the <a href="https://abaqus.uclouvain.be/English/SIMACAEGSARefMap/simagsa-c-matdefining.htm">Abaqus plastic-strain convention</a>.</p>
+<h2>Fresh solver checks</h2>
+<p>Each row is a separate comparison with Abaqus. All five solver jobs completed. The final message files reported intentionally disconnected specimens. No zero-pivot warnings remained.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Synthetic check</th>
+<th>Maximum observed discrepancy</th>
+<th>Acceptance limit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="audit/reaction_checks.csv">25 rubber reactions</a>, 5 laws × 5 paths</td>
+<td>0.001474% or less</td>
+<td>0.05%</td>
+</tr>
+<tr>
+<td><a href="audit/history_checks.csv">240 frames</a>, Mullins-only shear</td>
+<td>4.51 × 10⁻⁸ MPa</td>
+<td>10⁻⁴ MPa</td>
+</tr>
+<tr>
+<td>Same frames, small-amplitude shear relaxation</td>
+<td>5.45 × 10⁻⁸ MPa or less</td>
+<td>2 × 10⁻⁶ MPa</td>
+</tr>
+<tr>
+<td>Same frames, combined card at the end of recovery</td>
+<td>1.81 × 10⁻⁶ MPa from the softened equilibrium limit</td>
+<td>10⁻⁴ MPa</td>
+</tr>
+<tr>
+<td><a href="audit/metal_checks.csv">Metal stress</a>, 160 integration point readings</td>
+<td>0.000488 MPa or less</td>
+<td>0.01 MPa</td>
+</tr>
+<tr>
+<td>Hydrostatic and confined states using <a href="audit/volume_checks.csv">coefficients</a> and <a href="audit/volume_data_checks.csv">test data</a>, 40 readings</td>
+<td>Stress below 1.67 × 10⁻⁶ MPa and volume ratio difference below 2.73 × 10⁻⁸</td>
+<td>10⁻⁴ MPa and 10⁻⁶</td>
+</tr>
+</tbody>
+</table></div>
+<p>The combined Mullins and viscoelastic transient still needs an independent finite-strain reference. The combined test checks the initial rate response and final recovery. Existing CLD and contact comparisons replay stored solver data. No production test measurements were supplied.</p>
+<h2>Changes prompted by the checks</h2>
+<ul>
+<li>On one exact Ogden example with μ₁ = 0.28 MPa, α₁ = 2.22, μ₂ = 0.73 MPa and α₂ = 3.19, the older search returned approximately 0.028, 0.344, 0.981 and 3.009 despite a normalized error of only 0.0405%. Multiple starts and smaller restarts now recover the generating values in this case. Ogden and Mullins optimization still have bounds and local minima. The Arruda–Boyce fitter now checks both endpoints and sampled minima in reciprocal locking stretch.</li>
+<li>Repeated readings at identical deformation states no longer count as independent parameter constraints. The fits reject insufficient distinct states. Shear and planar tests alone cannot determine the signs of Ogden exponents. A positive sampled slope is only a screen for the tested paths.</li>
+<li>In the shear verification deck, prescribing all degrees of freedom left the pressure of the incompressible hybrid elements unresolved. Freeing the positive Z face in Z removed the zero pivots. The history check now examines the adjacent solver message file when available.</li>
+</ul>
+<h2>Before using a material on an assembly</h2>
+<p>Use measured independent validation series. Check specimen area, local strain, surface condition, machine compliance and the actual loading history. Confirm stability and convergence in Abaqus. Compare total force or force per loaded length consistently, shape at matching closures, and insertion and withdrawal after the real dwell. Check sensitivity to contact, friction, mesh and end constraints. High agreement on a unit cube cannot quantify uncertainty in those inputs.</p>
+</div></article></main></body></html>

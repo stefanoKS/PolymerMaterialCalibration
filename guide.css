@@ -1,0 +1,27 @@
+body{--font-size-base:15px;--muted-foreground:var(--muted);--diagram-edge:#53647c;--diagram-metal:#d6e1ef;--diagram-rubber:#b3c8fc;--diagram-outline:#244bbd;--diagram-arrow:#ad4404}
+@media screen{html[data-theme=dark] body{--diagram-edge:#c9d7ea;--diagram-metal:#394c66;--diagram-rubber:#345799;--diagram-outline:#9dbdff;--diagram-arrow:#ffbd79}}
+main{max-width:1100px;margin:30px auto;width:94%}
+#chapters{display:flex;gap:8px 24px;flex-wrap:wrap;padding:18px 0}
+#chapters a{color:var(--teal);padding:5px 0;text-decoration:underline;text-underline-offset:4px}
+.chapter{margin-bottom:20px;padding:clamp(16px,4.5vw,50px);font-size:16px;overflow-wrap:anywhere}
+.chapter h1{font-size:clamp(23px,3vw,29px);max-width:95%}
+.chapter p,.chapter li{max-width:94ch;line-height:1.58}
+.chapter li{margin:10px 0}.chapter ul,.chapter ol{padding-left:22px}
+.chapter h2{font-size:23px;margin:35px 0 14px;padding-top:15px;border-top:1px solid var(--line)}
+.chapter h3{font-size:19px;margin:22px 0 6px}
+.chapter td,.chapter th{vertical-align:top;font-size:15px;min-width:140px}
+.chapter td:first-child{font-weight:600;width:23%}
+.chapter tr:nth-child(even){background:var(--bg)}
+.chapter code{background:var(--bg);padding:3px;border-radius:3px}
+.chapter pre{overflow-wrap:anywhere}
+.chapter .scroll{margin-bottom:20px}
+#rc-fixtures{margin:20px auto}
+.chapter .kicker{padding-right:56px}
+html[lang=en] .guideJA,html[lang=ja] button.guideJA[aria-expanded=false]+.guideText{display:none}
+.guideJA p{line-height:1.9}
+button.guideJA{width:auto;margin-top:12px}
+.guideText{color:var(--ink)}
+.guideText :is(h1,h2,h3){line-height:1.35}
+.guideText a{overflow-wrap:anywhere}
+.toplink{float:right;font-size:14px}
+@media print{header,.toplink,#chapters{display:none}body{background:white}.chapter{break-before:page;border:none;padding:0}.chapter h2,.chapter h3{break-after:avoid}.chapter tr,#rc-fixtures{break-inside:avoid}.chapter td,.chapter th,.chapter{font-size:10pt}.scroll{overflow:visible}.chapter td,.chapter th{min-width:0}a{color:inherit}}
